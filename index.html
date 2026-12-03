@@ -30,6 +30,7 @@ button.s{font-size:12px;padding:4px 8px;border:1px solid #cbd5d1;background:#faf
 button.p{background:#0f766e;color:#fff;border:0;padding:8px 14px;border-radius:6px;font-size:14px}
 a{color:#0f766e}
 dialog{border:0;border-radius:10px;padding:14px;width:min(520px,94vw)}
+label.l{display:block;font-size:12px;margin-top:8px;color:#52606d}label.l input{width:100%;padding:7px;border:1px solid #cbd5d1;border-radius:5px;font-size:14px}
 dialog label{display:block;font-size:12px;margin-top:8px;color:#52606d}
 dialog input,dialog select,dialog textarea{width:100%;padding:7px;border:1px solid #cbd5d1;border-radius:5px;font-size:14px}
 .done{text-decoration:line-through;color:#8a949b}
@@ -86,21 +87,34 @@ function seed(){return{
 
 let DB=JSON.parse(localStorage.getItem('shingaku')||'null')||seed();
 Object.values(DB).forEach(d=>{if(!d.results)d.results={rows:[],updated:''}});
-let cur='mio',tab='univ';
+let cur=Object.keys(DB)[0],tab='univ';
 const save=()=>localStorage.setItem('shingaku',JSON.stringify(DB));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const qurl=u=>'https://www.google.com/search?q='+encodeURIComponent(u.name+' 女子サッカー部 推薦入試 募集要項');
 
+const dn=v=>v.name||String(v.label||'').split('（')[0]||'名前未設定';
+function setView(d){
+ return `<div class="sec"><h2 style="background:#0f766e">${esc(dn(d))} の設定</h2><div class="card">
+  <label class="l">名前（ボタンに表示）<input id="sn" value="${esc(dn(d))}"></label>
+  <label class="l">学年・高校など（任意）<input id="ss" value="${esc(d.sub??'')}"></label>
+  <label class="l">目標<input id="st" value="${esc(d.target)}"></label>
+  <div class="row"><button class="p" onclick="saveSet()">保存</button></div></div></div>
+ <div class="sec"><h2 style="background:#0369a1">子どもの追加・削除</h2><div class="row"><button class="p" onclick="addChild()">＋ 子どもを追加</button><button class="s" onclick="delChild()">この子を削除</button></div><div class="meta">削除すると、この子の大学リスト・計画・進学実績がすべて消えます。</div></div>`;
+}
+function saveSet(){const d=DB[cur];d.name=$('#sn').value.trim()||dn(d);d.sub=$('#ss').value.trim();d.target=$('#st').value.trim();save();render()}
+function addChild(){const n=prompt('追加する子どもの名前');if(!n||!n.trim())return;const k='c'+Math.random().toString(36).slice(2,7);DB[k]={name:n.trim(),sub:'',target:'専願での大学合格',univs:[],goals:[{id:'g1',text:'専願で志望大学に合格する',due:'',done:false}],tasks:[],results:{rows:[],updated:''}};cur=k;tab='set';save();render()}
+function delChild(){if(Object.keys(DB).length<2){alert('最後の1人は削除できません');return}if(!confirm(dn(DB[cur])+' のデータをすべて削除します。元に戻せません。よろしいですか？'))return;delete DB[cur];cur=Object.keys(DB)[0];tab='univ';save();render()}
 function render(){
- $('#kids').innerHTML=Object.entries(DB).map(([k,v])=>`<button class="${k==cur?'on':''}" onclick="cur='${k}';render()">${esc(v.label.split('（')[0])}</button>`).join('');
- const T=[['univ','大学リスト'],['plan','目標・行動計画'],['ref','進学実績（この子の高校）'],['data','データ管理']];
+ $('#kids').innerHTML=Object.entries(DB).map(([k,v])=>`<button class="${k==cur?'on':''}" onclick="cur='${k}';render()">${esc(dn(v))}</button>`).join('');
+ const T=[['univ','大学リスト'],['plan','目標・行動計画'],['ref','進学実績（この子の高校）'],['set','設定'],['data','データ管理']];
  $('#tabs').innerHTML=T.map(([k,n])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render()">${n}</button>`).join('');
  const d=DB[cur];
- let h=`<div class="meta" style="margin-bottom:8px">${esc(d.label)}　目標：${esc(d.target)}</div>`;
+ let h=`<div class="meta" style="margin-bottom:8px">${esc(dn(d))}${d.sub?'（'+esc(d.sub)+'）':''}　目標：${esc(d.target)}</div>`;
  if(tab=='univ')h+=univView(d);
  if(tab=='plan')h+=planView(d);
  if(tab=='ref')h+=refView(d);
+ if(tab=='set')h+=setView(d);
  if(tab=='data')h+=dataView();
  $('#main').innerHTML=h;
 }
