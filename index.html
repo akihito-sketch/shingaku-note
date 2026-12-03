@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<title>進学管理ノート</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;background:#f4f6f5;color:#1f2933}
+header{background:#0f766e;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 0 8px}
+.kids,.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.kids button{background:#115e59;color:#fff;border:0;padding:6px 12px;border-radius:16px;font-size:14px}
+.kids button.on{background:#fff;color:#0f766e;font-weight:700}
+.tabs{padding:8px 10px;background:#fff;border-bottom:1px solid #d5dbd9;position:sticky;top:78px;z-index:4}
+.tabs button{border:1px solid #cbd5d1;background:#fff;padding:6px 12px;border-radius:6px;font-size:14px}
+.tabs button.on{background:#0f766e;color:#fff;border-color:#0f766e}
+main{padding:12px;max-width:900px;margin:auto}
+.sec{margin-bottom:18px}
+.sec h2{font-size:15px;margin:0 0 6px;padding:4px 8px;border-radius:4px;color:#fff}
+.card{background:#fff;border:1px solid #d5dbd9;border-radius:8px;padding:10px;margin-bottom:8px}
+.card b{font-size:15px}
+.meta{font-size:12px;color:#52606d;margin-top:3px}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:10px;background:#e6f2ef;color:#0f766e;margin-right:4px}
+.tag.warn{background:#fff3cd;color:#8a6d00}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+button.s{font-size:12px;padding:4px 8px;border:1px solid #cbd5d1;background:#fafafa;border-radius:5px}
+button.p{background:#0f766e;color:#fff;border:0;padding:8px 14px;border-radius:6px;font-size:14px}
+a{color:#0f766e}
+dialog{border:0;border-radius:10px;padding:14px;width:min(520px,94vw)}
+dialog label{display:block;font-size:12px;margin-top:8px;color:#52606d}
+dialog input,dialog select,dialog textarea{width:100%;padding:7px;border:1px solid #cbd5d1;border-radius:5px;font-size:14px}
+.done{text-decoration:line-through;color:#8a949b}
+.note{font-size:12px;background:#fff8e1;border:1px solid #f0dc9a;padding:8px;border-radius:6px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+td,th{border:1px solid #d5dbd9;padding:4px 6px;text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <h1>進学管理ノート　専願での大学合格をめざす</h1>
+  <div class="kids" id="kids"></div>
+</header>
+<div class="tabs" id="tabs"></div>
+<main id="main"></main>
+
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+
+<script>
+const STATUS=[
+ {k:'1',n:'第一希望',c:'#b91c1c'},{k:'2',n:'第二希望',c:'#c2410c'},{k:'3',n:'第三希望',c:'#a16207'},
+ {k:'watch',n:'気になる大学',c:'#0369a1'},{k:'cand',n:'候補（未検討）',c:'#52606d'},{k:'ex',n:'除外大学',c:'#6b7280'}];
+const TODAY=new Date().toISOString().slice(0,10);
+const U=(name,status,o={})=>Object.assign({id:Math.random().toString(36).slice(2),name,status,faculty:'',area:'',league:'',tie:'',url:'',note:'',checked:'',verified:false},o);
+
+function seed(){return{
+ mio:{label:'娘（高2）',school:'高校',target:'女子サッカー強豪大学へ専願で合格',
+  univs:[
+   U('東洋大学','watch',{area:'東京',league:'関東女子サッカーリーグ1部（実施要項に記載）',tie:'WEリーグ特別指定の例あり（JFA掲載）',checked:TODAY,verified:true,note:'要確認：推薦条件・専願可否・寮'}),
+   U('山梨学院大学','watch',{area:'山梨',league:'関東女子サッカーリーグ1部／全日本大学女子選手権 第34回優勝',tie:'WEリーグ特別指定の例あり（JFA掲載）',checked:TODAY,verified:true,note:'要確認：学部・推薦条件・寮'}),
+   U('吉備国際大学','watch',{area:'岡山',note:'要調査：リーグ・連携クラブ・推薦条件'}),
+   U('福岡大学','watch',{area:'福岡',note:'要調査：リーグ・連携クラブ・推薦条件'}),
+   U('日本体育大学','cand',{area:'東京・神奈川',league:'関カレ1部／全日本大学女子選手権 第34回準優勝',checked:TODAY,verified:true}),
+   U('日本大学','cand',{area:'東京',league:'関カレ1部（2026前期 2位に浮上）',checked:TODAY,verified:true}),
+   U('国士舘大学','cand',{area:'東京',league:'関カレ1部（2026前期 首位）',checked:TODAY,verified:true}),
+   U('中央大学','cand',{area:'東京',league:'関カレ1部（2026前期 上位）',checked:TODAY,verified:true}),
+   U('明治大学','cand',{area:'東京',league:'関カレ1部',checked:TODAY,verified:true}),
+   U('早稲田大学','cand',{area:'東京・埼玉',league:'関カレ1部（2025年度5位）',tie:'WEリーグ内定者を輩出',checked:TODAY,verified:true,note:'学力・推薦の壁が高い可能性'}),
+   U('順天堂大学','cand',{area:'千葉',note:'要調査'}),
+   U('立教大学','cand',{area:'東京',note:'要調査'}),
+   U('帝京平成大学','ex',{note:'除外（ご家庭の判断）'}),
+   U('新潟医療福祉大学','ex',{note:'除外（ご家庭の判断）'})
+  ],
+  goals:[{id:'g1',text:'専願で第一志望の大学に合格する',due:'2028-03-31',done:false}],
+  results:{rows:[],updated:''},
+  tasks:[
+   {id:'t1',text:'各大学の女子サッカー部の練習見学・体験会の日程を調べる',due:'',done:false},
+   {id:'t2',text:'第一〜第三希望を家族で決める',due:'',done:false},
+   {id:'t3',text:'監督・進路指導の先生と志望校について面談する',due:'',done:false},
+   {id:'t4',text:'各大学の推薦入試・専願の条件（評定・出願時期）を確認する',due:'',done:false}]},
+ jin:{label:'息子',school:'高校',target:'専願での大学合格',
+  univs:[],goals:[{id:'g1',text:'専願で志望大学に合格する',due:'',done:false}],tasks:[],results:{rows:[],updated:''}}
+};}
+
+let DB=JSON.parse(localStorage.getItem('shingaku')||'null')||seed();
+Object.values(DB).forEach(d=>{if(!d.results)d.results={rows:[],updated:''}});
+let cur='mio',tab='univ';
+const save=()=>localStorage.setItem('shingaku',JSON.stringify(DB));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const qurl=u=>'https://www.google.com/search?q='+encodeURIComponent(u.name+' 女子サッカー部 推薦入試 募集要項');
+
+function render(){
+ $('#kids').innerHTML=Object.entries(DB).map(([k,v])=>`<button class="${k==cur?'on':''}" onclick="cur='${k}';render()">${esc(v.label.split('（')[0])}</button>`).join('');
+ const T=[['univ','大学リスト'],['plan','目標・行動計画'],['ref','進学実績（この子の高校）'],['data','データ管理']];
+ $('#tabs').innerHTML=T.map(([k,n])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render()">${n}</button>`).join('');
+ const d=DB[cur];
+ let h=`<div class="meta" style="margin-bottom:8px">${esc(d.label)}　目標：${esc(d.target)}</div>`;
+ if(tab=='univ')h+=univView(d);
+ if(tab=='plan')h+=planView(d);
+ if(tab=='ref')h+=refView(d);
+ if(tab=='data')h+=dataView();
+ $('#main').innerHTML=h;
+}
+function univView(d){
+ let h=`<div class="note">「確認済」は検索で裏づけを取った項目、それ以外は要調査です。推薦条件・専願の可否・提携クラブは必ず大学の公式募集要項で確認してください。最新情報の更新はClaudeに「大学情報を更新して」と頼めます。</div><button class="p" onclick="editU()">＋ 大学を追加</button><br><br>`;
+ for(const s of STATUS){
+  const l=d.univs.filter(u=>u.status==s.k);
+  h+=`<div class="sec"><h2 style="background:${s.c}">${s.n}（${l.length}）</h2>`;
+  h+=l.map(u=>`<div class="card"><b>${esc(u.name)}</b> ${u.verified?'<span class="tag">確認済</span>':'<span class="tag warn">要調査</span>'}
+   <div class="meta">${[u.faculty,u.area].filter(Boolean).map(esc).join(' ／ ')}</div>
+   ${u.league?`<div class="meta">リーグ・実績：${esc(u.league)}</div>`:''}
+   ${u.tie?`<div class="meta">クラブ連携：${esc(u.tie)}</div>`:''}
+   ${jis(d,u)}
+   ${u.note?`<div class="meta">📝 ${esc(u.note)}</div>`:''}
+   ${u.checked?`<div class="meta">最終確認日：${u.checked}</div>`:''}
+   <div class="row"><select onchange="mv('${u.id}',this.value)">${STATUS.map(x=>`<option value="${x.k}" ${x.k==u.status?'selected':''}>${x.n}</option>`).join('')}</select>
+   <button class="s" onclick="editU('${u.id}')">編集</button>
+   <a class="s" style="padding:4px 8px;border:1px solid #cbd5d1;border-radius:5px;font-size:12px;text-decoration:none" target="_blank" rel="noopener" href="${esc(u.url)||qurl(u)}">${u.url?'公式サイト':'ネットで調べる'}</a>
+   <button class="s" onclick="delU('${u.id}')">削除</button></div></div>`).join('')||'<div class="meta">なし</div>';
+  h+='</div>';
+ }
+ return h;
+}
+function mv(id,s){const u=DB[cur].univs.find(x=>x.id==id);u.status=s;save();render()}
+function delU(id){if(confirm('削除しますか？（除外に移す方が安全です）')){DB[cur].univs=DB[cur].univs.filter(x=>x.id!=id);save();render()}}
+function editU(id){
+ const u=id?DB[cur].univs.find(x=>x.id==id):U('','watch');
+ const f=(k,l,t='input')=>t=='ta'?`<label>${l}<textarea name="${k}" rows="2">${esc(u[k])}</textarea></label>`:`<label>${l}<input name="${k}" value="${esc(u[k])}"></label>`;
+ $('#form').innerHTML=`<h3>${id?'大学を編集':'大学を追加'}</h3>${f('name','大学名')}
+ <label>区分<select name="status">${STATUS.map(x=>`<option value="${x.k}" ${x.k==u.status?'selected':''}>${x.n}</option>`).join('')}</select></label>
+ ${f('faculty','学部・学科')}${f('area','所在地')}${f('league','リーグ・実績')}${f('tie','連携クラブ')}${f('url','公式サイトURL')}${f('note','メモ','ta')}
+ <label><input type="checkbox" name="verified" style="width:auto" ${u.verified?'checked':''}> 確認済</label>
+ <div class="row"><button class="p" value="ok">保存</button><button class="s" value="cancel">キャンセル</button></div>`;
+ $('#dlg').showModal();
+ $('#form').onsubmit=e=>{
+  if(e.submitter.value!='ok')return;
+  const fd=new FormData($('#form'));
+  ['name','status','faculty','area','league','tie','url','note'].forEach(k=>u[k]=fd.get(k)||'');
+  u.verified=fd.get('verified')=='on';u.checked=TODAY;
+  if(!u.name)return;
+  if(!id)DB[cur].univs.push(u);
+  save();render();
+ };
+}
+function planView(d){
+ const list=(arr,type)=>arr.map(x=>`<div class="card"><label><input type="checkbox" ${x.done?'checked':''} onchange="tg('${type}','${x.id}')"> <span class="${x.done?'done':''}">${esc(x.text)}</span></label>
+  <div class="meta">${x.due?'期限：'+x.due:'期限なし'} <button class="s" onclick="rm('${type}','${x.id}')">削除</button></div></div>`).join('')||'<div class="meta">なし</div>';
+ return `<div class="sec"><h2 style="background:#0f766e">目標</h2>${list(d.goals,'goals')}<button class="s" onclick="addP('goals')">＋ 目標を追加</button></div>
+ <div class="sec"><h2 style="background:#0369a1">行動計画（やること）</h2>${list(d.tasks,'tasks')}<button class="s" onclick="addP('tasks')">＋ やることを追加</button></div>`;
+}
+function tg(t,id){const x=DB[cur][t].find(y=>y.id==id);x.done=!x.done;save();render()}
+function rm(t,id){DB[cur][t]=DB[cur][t].filter(y=>y.id!=id);save();render()}
+function addP(t){
+ $('#form').innerHTML=`<h3>${t=='goals'?'目標':'やること'}を追加</h3><label>内容<input name="text"></label><label>期限<input type="date" name="due"></label>
+ <div class="row"><button class="p" value="ok">追加</button><button class="s" value="cancel">キャンセル</button></div>`;
+ $('#dlg').showModal();
+ $('#form').onsubmit=e=>{if(e.submitter.value!='ok')return;const fd=new FormData($('#form'));if(!fd.get('text'))return;
+  DB[cur][t].push({id:Math.random().toString(36).slice(2),text:fd.get('text'),due:fd.get('due')||'',done:false});save();render()};
+}
+const norm=t=>String(t||'').replace(/[\s　]/g,'');
+function jis(d,u){
+ const m=d.results.rows.filter(r=>norm(r.univ)==norm(u.name));
+ if(!m.length)return '';
+ const n=m.reduce((a,r)=>a+(+r.count||0),0);
+ return `<div class="meta">高校の昨年実績：${n}名（${m.map(r=>esc(r.faculty||'学部不明')).join('、')}）</div>`;
+}
+function refView(d){
+ const R=d.results,rows=R.rows;
+ return `<div class="note">この表は<b>この端末の中だけ</b>に保存され、公開ページのファイルには含まれません。高校ごとに別々に取り込みます。<br>取り込み方：スプレッドシートの表をコピーして貼り付ける、またはCSVファイル（ファイル→ダウンロード→CSV）を選びます。列名は「大学名」「学部・学科」「人数」を自動で見つけます。</div>
+ <div class="row" style="margin-bottom:10px"><button class="p" onclick="impPaste()">貼り付けて取り込む</button><button class="s" onclick="$('#csv').click()">CSVファイルから取り込む</button><button class="s" onclick="clearR()">実績を消す</button><input id="csv" type="file" accept=".csv,.tsv,.txt" hidden onchange="impFile(this)"></div>
+ ${rows.length?`<div class="meta">${rows.length}行／合計${rows.reduce((a,r)=>a+(+r.count||0),0)}名　取り込み日：${R.updated}</div><table><tr><th>大学</th><th>学部</th><th>人数</th></tr>${rows.map(r=>`<tr><td>${esc(r.univ)}</td><td>${esc(r.faculty)}</td><td>${esc(r.count)}</td></tr>`).join('')}</table>`:'<div class="meta">まだ取り込まれていません</div>'}`;
+}
+function parseTable(t){
+ t=t.replace(/^﻿/,'').trim();if(!t)return[];
+ const first=t.split(/\r?\n/)[0],dl=first.includes('\t')?'\t':',';
+ const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c=='"')q=true;
+  else if(c==dl){row.push(cell);cell=''}
+  else if(c=='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell=''}
+  else cell+=c}
+ row.push(cell.replace(/\r$/,''));rows.push(row);
+ const h=rows.findIndex(r=>r.some(x=>x.includes('大学名')));
+ if(h<0)return null;
+ const H=rows[h],ci=k=>H.findIndex(x=>x.includes(k));
+ const iu=ci('大学名'),ifc=ci('学部'),ic=ci('人数');
+ return rows.slice(h+1).map(r=>({univ:(r[iu]||'').trim(),faculty:ifc>=0?(r[ifc]||'').trim():'',count:ic>=0?(r[ic]||'').trim():'1'}))
+  .filter(r=>r.univ&&!r.univ.includes('合計')&&!r.univ.startsWith('※'));
+}
+function applyR(text){
+ const r=parseTable(text);
+ if(!r){alert('「大学名」の列が見つかりませんでした。見出し行ごとコピーしてください。');return}
+ if(!r.length){alert('取り込める行がありません');return}
+ if(DB[cur].results.rows.length&&!confirm('いまの実績を置き換えますか？'))return;
+ DB[cur].results={rows:r,updated:TODAY};save();render();
+}
+function impPaste(){
+ $('#form').innerHTML=`<h3>実績を貼り付け</h3><label>スプレッドシートの表をコピーして貼り付け（見出し行を含める）<textarea name="t" rows="8"></textarea></label>
+ <div class="row"><button class="p" value="ok">取り込む</button><button class="s" value="cancel">キャンセル</button></div>`;
+ $('#dlg').showModal();
+ $('#form').onsubmit=e=>{if(e.submitter.value!='ok')return;applyR(new FormData($('#form')).get('t')||'')};
+}
+function impFile(el){
+ const f=el.files[0];if(!f)return;
+ f.arrayBuffer().then(b=>{let t=new TextDecoder('utf-8').decode(b);if(t.includes('�'))t=new TextDecoder('shift_jis').decode(b);applyR(t);el.value=''});
+}
+function clearR(){if(confirm('この子の進学実績を消しますか？')){DB[cur].results={rows:[],updated:''};save();render()}}
+function dataView(){
+ return `<div class="note">データはこの端末のブラウザに保存されます。端末を変える前に書き出してください。</div>
+ <div class="row"><button class="p" onclick="exp()">データを書き出す</button><button class="s" onclick="$('#imp').click()">読み込む</button><input id="imp" type="file" accept=".json" hidden onchange="imp(this)"></div>`;
+}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='shingaku-'+TODAY+'.json';a.click()}
+function imp(el){const r=new FileReader();r.onload=()=>{try{DB=JSON.parse(r.result);save();render()}catch{alert('読み込めませんでした')}};r.readAsText(el.files[0])}
+render();
+</script>
+</body>
+</html>
