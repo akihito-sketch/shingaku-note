@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>進学管理ノート</title>
 <style>
 *{box-sizing:border-box}
@@ -230,6 +231,7 @@ function dataView(){
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='shingaku-'+TODAY+'.json';a.click()}
 function imp(el){const r=new FileReader();r.onload=()=>{try{DB=JSON.parse(r.result);save();render()}catch{alert('読み込めませんでした')}};r.readAsText(el.files[0])}
 render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
