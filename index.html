@@ -97,9 +97,9 @@ const qurl=u=>'https://www.google.com/search?q='+encodeURIComponent(u.name+' 女
 const dn=v=>v.name||String(v.label||'').split('（')[0]||'名前未設定';
 function setView(d){
  return `<div class="sec"><h2 style="background:#0f766e">${esc(dn(d))} の設定</h2><div class="card">
-  <label class="l">名前（ボタンに表示）<input id="sn" value="${esc(dn(d))}"></label>
-  <label class="l">学年・高校など（任意）<input id="ss" value="${esc(d.sub??'')}"></label>
-  <label class="l">目標<input id="st" value="${esc(d.target)}"></label>
+  <label class="l">名前（ボタンに表示）<input id="sn" onchange="saveSet()" value="${esc(dn(d))}"></label>
+  <label class="l">学年・高校など（任意）<input id="ss" onchange="saveSet()" value="${esc(d.sub??'')}"></label>
+  <label class="l">目標<input id="st" onchange="saveSet()" value="${esc(d.target)}"></label>
   <div class="row"><button class="p" onclick="saveSet()">保存</button></div></div></div>
  <div class="sec"><h2 style="background:#0369a1">子どもの追加・削除</h2><div class="row"><button class="p" onclick="addChild()">＋ 子どもを追加</button><button class="s" onclick="delChild()">この子を削除</button></div><div class="meta">削除すると、この子の大学リスト・計画・進学実績がすべて消えます。</div></div>`;
 }
