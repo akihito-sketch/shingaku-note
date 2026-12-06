@@ -179,6 +179,7 @@ function univView(info){
       const url=safeUrl(u['公式サイト']),link=url||'https://www.google.com/search?q='+encodeURIComponent((u['大学名']||'')+' 女子サッカー部 推薦入試 募集要項');
       return `<div class="card"><b>${esc(u['大学名'])}</b>${verCol?(u['確認済']?'<span class="tag">確認済</span>':'<span class="tag w">要調査</span>'):''}
       ${u['学部']||u['所在地']?`<div class="m">${[u['学部'],u['所在地']].filter(Boolean).map(esc).join(' ／ ')}</div>`:''}
+      ${u['部員数']?`<div class="m">部員数：${esc(u['部員数'])}</div>`:''}
       ${dormLine(u)}
       ${sportBox(u)}
       ${u['主な実績']?`<div class="m">主な実績：${esc(u['主な実績'])}</div>`:''}
