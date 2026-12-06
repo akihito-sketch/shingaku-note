@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offse
 <script>
 /* 家族向けの閲覧専用画面。データはスプレッドシート（GASの窓口経由）から読むだけ。
    合言葉はこの端末の localStorage にだけ保存し、このファイルには書かない。 */
-const API_URL='';   // GASの窓口URL（https://script.google.com/macros/s/…/exec）。空なら初回画面で入力
+const API_URL='https://script.google.com/macros/s/AKfycbw83fORfVml2bQ30M53N1-ptru74Yb8jyBhN50dCUpq_1AJKBQ5fqQ2wx_zCnnJ5WK3/exec';   // GASの窓口「進学管理ノート 窓口」（合言葉がないとデータは返らない）
 const ORDER=[['第一希望','#b91c1c'],['第二希望','#c2410c'],['第三希望','#a16207'],['気になる大学','#0369a1'],['候補（未検討）','#52606d'],['除外大学','#6b7280']];
 const TABS=[['univ','大学リスト'],['og','順心OG'],['plan','目標・やること'],['set','設定']];
 const LS={key:'snc_key',url:'snc_url',cache:'snc_cache'};
