@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-/* 見た目は管理用アプリ（アーティファクト版）に合わせる */
+/* 見た目と表示の中身は管理用アプリ（アーティファクト版）の「見るだけ」表示と同じ */
 :root{color-scheme:light;--bg:#eef7ef;--card:#fff;--ink:#1c2b21;--sub:#55685b;--line:#cfe3d3;--main:#1e7f46;--main2:#e2f3e6;--warn:#fff6d9;--warnink:#7a5b00}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +34,7 @@ main{max-width:860px;margin:auto;padding:16px max(4vw,14px) 60px}
 .sec{margin-bottom:22px}
 .sec h2{font-size:15px;margin:0 0 8px;padding:6px 12px;border-radius:6px;color:#fff;display:flex;justify-content:space-between}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
-.card b{font-size:16px}
+.card b{font-size:17px}
 .m{font-size:13px;color:var(--sub);margin-top:3px}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--main2);color:var(--main);margin-left:6px;vertical-align:2px}
 .tag.w{background:var(--warn);color:var(--warnink)}
@@ -43,15 +43,17 @@ a.s,button.s{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(-
 button.p{font:inherit;background:var(--main);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:15px;min-height:44px}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 .done{text-decoration:line-through;color:var(--sub)}
+.chk{display:flex;gap:10px;align-items:flex-start}
+.ck{flex:none;width:20px;height:20px;border:2px solid var(--line);border-radius:4px;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}.ck.on{background:var(--main);border-color:var(--main)}
 table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
 td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
 table.kv{margin-top:6px;font-size:13px;background:#e0f2fe;border-radius:8px;overflow:hidden}
 table.kv th,table.kv td{border:0;padding:4px 10px;vertical-align:top}table.kv th{width:7.5em;color:var(--sub);font-weight:400;white-space:nowrap}
 .og{font-size:13px;margin-top:6px;padding:8px 10px;border-radius:8px;background:#fde8ef}.og b{color:#be185d}.og span{display:block;margin-top:2px}
 .og i,.st{font-style:normal;font-size:12px;background:var(--main);color:#fff;border-radius:8px;padding:0 6px;margin-left:4px;white-space:nowrap}
-.ogt{margin-top:8px}.ogt td:last-child{white-space:nowrap}
 .og.ku{background:#fff1e0}.og.ku b{color:#c2410c}
-.card b{font-size:17px}.fac{font-size:15px;font-weight:700;color:var(--main);margin-top:3px;line-height:1.45}.fac.nf{color:var(--warnink);font-weight:400}.area{font-size:14px;color:var(--ink);margin-top:2px}
+.ogt{margin-top:8px}.ogt td:last-child{white-space:nowrap}
+.fac{font-size:15px;font-weight:700;color:var(--main);margin-top:3px;line-height:1.45}.fac.nf{color:var(--warnink);font-weight:400}.area{font-size:14px;color:var(--ink);margin-top:2px}
 .fold{display:block;width:100%;border:0;padding:0;margin:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .f label{display:block;font-size:13px;color:var(--sub);margin-top:10px}
 .f input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
@@ -73,7 +75,6 @@ table.kv th,table.kv td{border:0;padding:4px 10px;vertical-align:top}table.kv th
 .gbar span{position:absolute;left:calc(100% + 4px);color:var(--ink)}
 .gbar.dn{opacity:.4}.gbar.dn span{text-decoration:line-through}
 .tl{font-size:12px;color:var(--sub);white-space:nowrap}
-.chk{display:flex;gap:10px;align-items:flex-start}.ck{flex:none;width:20px;height:20px;border:2px solid var(--line);border-radius:4px;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}.ck.on{background:var(--main);border-color:var(--main)}
 @media(max-width:600px){table{font-size:13px}}
 </style>
 </head>
@@ -83,11 +84,13 @@ table.kv th,table.kv td{border:0;padding:4px 10px;vertical-align:top}table.kv th
 <main id="main"></main>
 <script>
 /* 家族向けの閲覧専用画面。データは進学管理ノートシート（GASの窓口経由）から読むだけ。
-   合言葉はこの端末の localStorage にだけ保存し、このファイルには書かない。 */
+   合言葉はこの端末の localStorage にだけ保存し、このファイルには書かない。
+   シートの読み方（fromSheet）と表示は、アーティファクト版と同じ作りにしている。 */
 const API_URL='https://script.google.com/macros/s/AKfycbw83fORfVml2bQ30M53N1-ptru74Yb8jyBhN50dCUpq_1AJKBQ5fqQ2wx_zCnnJ5WK3/exec';   // GASの窓口「進学管理ノート 窓口」（合言葉がないとデータは返らない）
-const STATUS=[['第一希望','#b91c1c'],['第二希望','#c2410c'],['第三希望','#a16207'],['気になる大学','#0369a1'],['候補（未検討）','#52606d'],['除外大学','#6b7280']];
-const EX='除外大学',ALL='全体（大学共通）';
-const TABS=[['univ','大学リスト'],['og','順心OG'],['plan','目標・行動計画'],['set','設定']];
+const STATUS=[{k:'1',n:'第一希望',c:'#b91c1c'},{k:'2',n:'第二希望',c:'#c2410c'},{k:'3',n:'第三希望',c:'#a16207'},{k:'watch',n:'気になる大学',c:'#0369a1'},{k:'cand',n:'候補（未検討）',c:'#52606d'},{k:'ex',n:'除外大学',c:'#6b7280'}];
+const CLUB=[['','未確認'],['yes','あり'],['no','なし']];
+const DORM=[['','未確認'],['team','あり（部の寮）'],['univ','あり（大学の寮）'],['none','なし']];
+const TABS=[['univ','大学リスト'],['og','順心OG・熊本出身'],['plan','目標・行動計画'],['set','設定']];
 const LS={key:'snc_key',url:'snc_url',cache:'snc_cache'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -95,19 +98,47 @@ const norm=t=>String(t||'').replace(/[\s　]/g,'');
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-let D=null,at='',cur=null,tab='univ',busy=false,msg='',msgErr=false,exOpen=false,pv='gantt';
-
+const rid=()=>'i'+Math.random().toString(36).slice(2,9);
+let RAW=null,KIDS={},at='',cur=null,tab='univ',busy=false,msg='',msgErr=false,exOpen=false,pv='gantt';
 const apiUrl=()=>API_URL||localStorage.getItem(LS.url)||'';
-/* シートの2次元配列 → 見出し名で引けるオブジェクトの配列（列の増減・並び替えに強くする） */
-function rows(name){
-  const v=(D&&D[name])||[];if(v.length<2)return[];
-  const h=v[0];
-  return v.slice(1).filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));
+
+/* ====== シート → 子どもごとのデータ（アーティファクト版の fromSheet と同じ） ====== */
+const stKey=n=>(STATUS.find(x=>x.n==n||x.k==n)||STATUS[4]).k;
+const dormKey=n=>(DORM.find(x=>x[1]==n||x[0]==n)||DORM[0])[0];
+function clean(v){let s=String(v??'').trim();if(s.startsWith("'"))s=s.slice(1);const m=s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(m)s=m[1]+'-'+pad(m[2])+'-'+pad(m[3]);return s}
+function table(vals){
+  if(!vals||!vals.length)return [];
+  const h=vals[0].map(x=>clean(x));
+  return vals.slice(1).filter(r=>r.some(c=>clean(c)!=='')).map(r=>{const o={};h.forEach((k,i)=>o[k]=clean(r[i]));return o});
 }
-const has=(name,col)=>!!(D&&D[name]&&D[name][0]&&D[name][0].includes(col));
-const kids=()=>rows('情報').map(r=>r['子ども']).filter(Boolean);
-const mine=n=>rows(n).filter(r=>r['子ども']==cur);
-const sColor=k=>(STATUS.find(s=>s[0]==k)||[0,'#52606d'])[1];
+function blankKid(name,ord){return{order:ord,name,sub:'',target:'',univs:[],goals:[],tasks:[],og:null}}
+/* 「熊本出身」シートが窓口から来ないときは、大学シートの「熊本出身」列（名前（位置・学年／出身）、…）から作る */
+const kuParse=t=>[...String(t||'').matchAll(/([^、（]+)（([^・）]*)・([^／）]*)／([^）]*)）/g)].map(m=>({name:m[1].trim(),pos:m[2],grade:m[3],from:m[4]}));
+function fromSheet(tabs){
+  const K={};
+  const get=(id,name)=>{if(!id)id='c_'+norm(name);if(!K[id])K[id]=blankKid(name||'名前未設定',Object.keys(K).length);return K[id]};
+  const og=d=>d.og||(d.og={source:'',season:'',entryYear:'',updated:'',kumaNote:'',teams:[],unchecked:[],kuma:[]});
+  table(tabs['情報']).forEach(o=>{const d=get(o['子どもID'],o['子ども']);d.name=o['子ども']||d.name;d.sub=o['学校・学年']||o['学校']||'';d.target=o['目標']||'';d.order=+o['並び順']||0;d.saved=o['更新日']||'';
+    if(o['OG出典']||o['OG年度']){const O=og(d);O.source=o['OG出典'];O.season=o['OG年度'];O.entryYear=+o['入学年度']||'';O.updated=o['OG調査日'];O.kumaNote=o['熊本出身の注記']}});
+  const kuFromUniv=!tabs['熊本出身'];
+  table(tabs['大学']).forEach(o=>{if(!o['大学名'])return;const d=get(o['子どもID'],o['子ども']);
+    d.univs.push({id:o['ID']||rid(),status:stKey(o['区分']),name:o['大学名'],area:o['所在地'],faculty:o['学部'],members:o['部員数'],dorm:dormKey(o['寮']),dormNote:o['寮の詳細'],leagueName:o['所属リーグ'],rank2025:o['2025順位'],rank2026:o['2026順位'],inc2025:o['インカレ2025'],inc2026:o['インカレ2026'],clubTie:o['連携クラブ']=='あり'?'yes':(o['連携クラブ']=='なし'?'no':''),clubName:o['クラブチーム名'],league:o['主な実績'],tie:o['連携の内容'],note:o['メモ'],verified:o['確認済']=='○',checked:o['最終確認日'],url:o['公式サイト']});
+    if(kuFromUniv){const ps=kuParse(o['熊本出身']);if(ps.length)og(d).kuma.push({univ:o['大学名'],url:'',players:ps})}});
+  table(tabs['OG']).forEach(o=>{if(!o['大学名'])return;const d=get(o['子どもID'],o['子ども']),O=og(d),st=o['状態'];
+    if(st=='未確認'){O.unchecked.push(o['大学名']);return}
+    let t=O.teams.find(x=>norm(x.univ)==norm(o['大学名']));if(!t){t={univ:o['大学名'],url:o['名簿URL']||'',players:[]};O.teams.push(t)}
+    if(st!='該当なし'&&o['名前'])t.players.push({name:o['名前'],pos:o['ポジション'],grade:o['学年']})});
+  table(tabs['熊本出身']).forEach(o=>{if(!o['大学名']||!o['名前'])return;const d=get(o['子どもID'],o['子ども']),O=og(d);
+    let t=O.kuma.find(x=>norm(x.univ)==norm(o['大学名']));if(!t){t={univ:o['大学名'],url:o['出典URL']||'',players:[]};O.kuma.push(t)}
+    t.players.push({name:o['名前'],pos:o['ポジション'],grade:o['学年'],from:o['出身校・クラブ']})});
+  table(tabs['やること']).forEach(o=>{if(!o['内容'])return;const d=get(o['子どもID'],o['子ども']),done=o['完了']=='○';
+    if(o['種類']=='目標')d.goals.push({id:o['ID']||rid(),text:o['内容'],due:o['期限'],done});
+    else{let u=o['大学ID']||'';if(!u&&(o['大学名']||o['大学'])){const f=d.univs.find(x=>norm(x.name)==norm(o['大学名']||o['大学']));u=f?f.id:''}
+      d.tasks.push({id:o['ID']||rid(),univ:u,text:o['内容'],start:o['開始'],due:o['期限'],done})}});
+  return K;
+}
+const order=()=>Object.keys(KIDS).sort((a,b)=>(KIDS[a].order??0)-(KIDS[b].order??0));
+function setData(data){RAW=data;KIDS=fromSheet(data||{})}
 
 async function load(key){
   busy=true;msg='';render();
@@ -118,25 +149,27 @@ async function load(key){
       if(j.error=='bad_key'){localStorage.removeItem(LS.key);msg='合言葉が違います。';msgErr=true}
       else{msg='窓口の設定が終わっていません（'+j.error+'）。';msgErr=true}
     }else{
-      D=j.data;at=j.at;localStorage.setItem(LS.key,key);
-      localStorage.setItem(LS.cache,JSON.stringify({data:D,at}));msg='';msgErr=false;
+      setData(j.data);at=j.at;localStorage.setItem(LS.key,key);
+      localStorage.setItem(LS.cache,JSON.stringify({data:j.data,at}));msg='';msgErr=false;
     }
-  }catch(e){msg='読み込めませんでした。電波を確認して「最新にする」を押してください。'+(D?'（前回の内容を表示しています）':'');msgErr=true}
+  }catch(e){msg='読み込めませんでした。電波を確認して「最新にする」を押してください。'+(RAW?'（前回の内容を表示しています）':'');msgErr=true}
   busy=false;render();
 }
 
+/* ====== 画面 ====== */
 function render(){
   const key=localStorage.getItem(LS.key);
   if(!key||!apiUrl()){$('#kids').innerHTML='';$('#tabs').innerHTML='';$('#main').innerHTML=loginView();return}
-  const ks=kids();if(!ks.includes(cur))cur=ks[0]||null;
-  $('#kids').innerHTML=ks.map(k=>`<button data-kid="${esc(k)}" class="${k==cur?'on':''}">${esc(k)}</button>`).join('');
+  const ks=order();if(!cur||!KIDS[cur])cur=ks[0]||null;
+  $('#kids').innerHTML=ks.map(k=>`<button data-kid="${esc(k)}" class="${k==cur?'on':''}">${esc(KIDS[k].name||'名前未設定')}</button>`).join('');
   $('#tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')+`<button class="rl" data-act="reload" ${busy?'disabled':''}>${busy?'読み込み中…':'最新にする'}</button>`;
   let h=msg?`<div class="note ${msgErr?'err':''}">${esc(msg)}</div>`:'';
-  if(!D){$('#main').innerHTML=h+(busy?'<div class="empty">データを読み込んでいます…</div>':'<div class="empty">データがまだありません</div>');return}
+  if(!RAW){$('#main').innerHTML=h+(busy?'<div class="empty">データを読み込んでいます…</div>':'<div class="empty">データがまだありません</div>');return}
+  if(tab=='set'){$('#main').innerHTML=h+setView();return}
   if(!cur){$('#main').innerHTML=h+'<div class="empty">進学管理ノートシートに子どもが登録されていません</div>';return}
-  const info=rows('情報').find(r=>r['子ども']==cur)||{};
-  if(tab!='set')h+=`<div class="who">${esc(cur)}${info['学校']?'（'+esc(info['学校'])+'）':''}　目標：${esc(info['目標'])}</div>`+(at?`<div class="at">取得：${fmt(at)}${info['更新日']?'　管理アプリで保存：'+esc(info['更新日']):''}</div>`:'');
-  h+=({univ:univView,og:ogView,plan:planView,set:setView})[tab](info);
+  const d=KIDS[cur];
+  h+=`<div class="who">${esc(d.name)}${d.sub?'（'+esc(d.sub)+'）':''}　目標：${esc(d.target)}</div>`+(at?`<div class="at">取得：${fmt(at)}${d.saved?'　管理アプリで保存：'+esc(d.saved):''}</div>`:'');
+  h+=({univ:univView,og:ogView,plan:planView})[tab](d);
   $('#main').innerHTML=h;
 }
 const fmt=s=>{const d=new Date(s);return isNaN(d)?s:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`};
@@ -150,127 +183,119 @@ function loginView(){
   ${msg?`<div class="note err" style="margin-top:12px">${esc(msg)}</div>`:''}</div>`;
 }
 
-/* ---------- 大学リスト（アーティファクト版のカードと同じ並び） ---------- */
-const dormLine=u=>{const n=u['寮']||'未確認',ok=n.startsWith('あり');return `<div class="m">寮：<span class="tag ${ok?'':'w'}" style="margin-left:0">${esc(n)}</span>${u['寮の詳細']?' '+esc(u['寮の詳細']):''}</div>`};
-function sportBox(u){
-  const r=[['所属リーグ',u['所属リーグ']],['2025順位',u['2025順位']],['2026順位',u['2026順位']],['インカレ2025',u['インカレ2025']],['インカレ2026',u['インカレ2026']]].filter(x=>x[1]);
-  if(u['連携クラブ']||u['クラブチーム名'])r.push(['連携クラブ',(u['連携クラブ']||'未確認')+(u['クラブチーム名']?'：'+u['クラブチーム名']:'')]);
-  if(!has('大学','所属リーグ')&&u['リーグ・実績'])r.push(['リーグ・実績',u['リーグ・実績']]);
+const sportBox=u=>{
+  const r=[['所属リーグ',u.leagueName],['2025順位',u.rank2025],['2026順位',u.rank2026],['インカレ2025',u.inc2025],['インカレ2026',u.inc2026]].filter(x=>x[1]);
+  const ct=(CLUB.find(x=>x[0]==(u.clubTie||''))||CLUB[0])[1];
+  if(u.clubTie||u.clubName)r.push(['連携クラブ',ct+(u.clubName?'：'+u.clubName:'')]);
   return r.length?`<table class="kv">${r.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`:'';
+};
+const dormLine=u=>{const k=u.dorm||'',n=(DORM.find(x=>x[0]==k)||DORM[0])[1];return `<div class="m">寮：<span class="tag ${k&&k!='none'?'':'w'}" style="margin-left:0">${n}</span>${u.dormNote?' '+esc(u.dormNote):''}</div>`};
+const ogTeam=(d,n)=>d.og&&d.og.teams?d.og.teams.find(t=>norm(t.univ)==norm(n)):null;
+function stay(d,p){const e=+(d.og&&d.og.entryYear)||0,s=+(d.og&&d.og.season)||0,g=parseInt(p.grade)||0;return !!(e&&s&&g&&g+(e-s)<=4)}
+function ogLine(d,u){
+  if(!d.og)return '';
+  const t=ogTeam(d,u.name);
+  if(!t)return (d.og.unchecked||[]).some(x=>norm(x)==norm(u.name))?'<div class="m">順心OG：インカレ未出場のため名簿未確認</div>':'<div class="m">順心OG：未調査</div>';
+  if(!t.players.length)return `<div class="m">順心OG：${esc(d.og.season)}年度の登録メンバーに該当なし</div>`;
+  return `<div class="og"><b>順心OG ${t.players.length}名</b>（${esc(d.og.season)}年度）<span>${t.players.map(p=>`${esc(p.name)}（${esc(p.pos)}・${esc(p.grade)}）${stay(d,p)?'<i>入学時も在籍</i>':''}`).join('　')}</span></div>`;
 }
-function ogLine(u,info){
-  const ps=mine('OG').filter(p=>norm(p['大学名'])==norm(u['大学名']));
-  if(ps.length){
-    const season=String(info['OG出典']||'').match(/20\d\d/);
-    return `<div class="og"><b>順心OG ${ps.length}名</b>${season?'（'+season[0]+'年度）':''}<span>${ps.map(p=>`${esc(p['名前'])}（${esc(p['ポジション'])}・${esc(p['学年'])}）${p['入学時も在籍']?'<i>入学時も在籍</i>':''}`).join('　')}</span></div>`;
-  }
-  const t=u['順心OG'];
-  return info['OG出典']?`<div class="m">順心OG：${esc(t||'未調査')}</div>`:'';
-}
-/* 熊本出身：シートの「熊本出身」列（名前（位置・学年／前所属）、…）から読む */
-const kuP=t=>[...String(t||'').matchAll(/([^、（]+)（([^・）]*)・([^／）]*)／([^）]*)）/g)].map(m=>({name:m[1].trim(),pos:m[2],grade:m[3],from:m[4]}));
-function kumaLine(u){const ps=kuP(u['熊本出身']);if(!ps.length)return '';return `<div class="og ku"><b>熊本出身 ${ps.length}名</b><span>${ps.map(p=>`${esc(p.name)}（${esc(p.pos)}・${esc(p.grade)}／${esc(p.from)}）`).join('　')}</span></div>`}
-function univView(info){
-  const L=mine('大学');
-  let h='<div class="note">閲覧専用です。「確認済」は検索で裏づけを取った項目、それ以外は要調査です。大学の追加や区分の変更は管理用アプリで行い、「保存」するとここに反映されます。</div>';
-  const known=STATUS.map(s=>s[0]);
-  const groups=[...STATUS,...[...new Set(L.map(u=>u['区分']).filter(k=>!known.includes(k)))].map(k=>[k,'#52606d'])];
-  const verCol=has('大学','確認済');
-  for(const [k,c] of groups){
-    const l=L.filter(u=>u['区分']==k),fold=k==EX;
-    h+=`<div class="sec">${fold?`<button class="fold" data-act="tgEx" aria-expanded="${exOpen}">`:''}<h2 style="background:${c}"><span>${fold?(exOpen?'▼ ':'▶ '):''}${esc(k)}</span><span>${l.length}校${fold&&!exOpen?'（タップで表示）':''}</span></h2>${fold?'</button>':''}`;
+const kuTeam=(d,n)=>d.og&&d.og.kuma?d.og.kuma.find(t=>norm(t.univ)==norm(n)):null;
+const kuP=p=>`${esc(p.name)}（${esc(p.pos)}・${esc(p.grade)}／${esc(p.from)}）`;
+function kumaLine(d,u){const t=kuTeam(d,u.name);if(!t||!t.players.length)return '';return `<div class="og ku"><b>熊本出身 ${t.players.length}名</b><span>${t.players.map(kuP).join('　')}</span></div>`}
+
+function univView(d){
+  let h='<div class="note">この画面は見るだけです。「確認済」は検索で裏づけを取った項目、それ以外は要調査です。変更は管理用アプリで行うと、進学管理ノートシートを通してここに反映されます。</div>';
+  for(const s of STATUS){
+    const l=d.univs.filter(u=>u.status==s.k);
+    const fold=s.k=='ex';
+    h+=`<div class="sec">${fold?`<button class="fold" data-act="tgEx" aria-expanded="${exOpen}">`:''}<h2 style="background:${s.c}"><span>${fold?(exOpen?'▼ ':'▶ '):''}${s.n}</span><span>${l.length}校${fold&&!exOpen?'（タップで表示）':''}</span></h2>${fold?'</button>':''}`;
     if(fold&&!exOpen){h+='</div>';continue}
-    h+=l.map(u=>{
-      const url=safeUrl(u['公式サイト']),link=url||'https://www.google.com/search?q='+encodeURIComponent((u['大学名']||'')+' 女子サッカー部 推薦入試 募集要項');
-      return `<div class="card"><b>${esc(u['大学名'])}</b>${verCol?(u['確認済']?'<span class="tag">確認済</span>':'<span class="tag w">要調査</span>'):''}
-      ${u['学部']?`<div class="fac">${esc(u['学部'])}</div>`:'<div class="fac nf">学部不明</div>'}
-      ${u['所在地']?`<div class="area">所在地：${esc(u['所在地'])}</div>`:''}
-      ${u['部員数']?`<div class="m">部員数：${esc(u['部員数'])}</div>`:''}
+    h+=l.map(u=>{const link=safeUrl(u.url)||'https://www.google.com/search?q='+encodeURIComponent((u.name||'')+' 女子サッカー部 推薦入試 募集要項');
+      return `<div class="card"><b>${esc(u.name)}</b>${u.verified?'<span class="tag">確認済</span>':'<span class="tag w">要調査</span>'}
+      ${u.faculty?`<div class="fac">${esc(u.faculty)}</div>`:'<div class="fac nf">学部不明</div>'}
+      ${u.area?`<div class="area">所在地：${esc(u.area)}</div>`:''}
+      ${u.members?`<div class="m">部員数：${esc(u.members)}</div>`:''}
       ${dormLine(u)}
       ${sportBox(u)}
-      ${u['主な実績']?`<div class="m">主な実績：${esc(u['主な実績'])}</div>`:''}
-      ${u['連携の内容']?`<div class="m">連携の内容：${esc(u['連携の内容'])}</div>`:''}
-      ${ogLine(u,info)}
-      ${kumaLine(u)}
-      ${u['メモ']?`<div class="m">メモ：${esc(u['メモ'])}</div>`:''}
-      ${u['最終確認日']?`<div class="m">最終確認日：${esc(u['最終確認日'])}</div>`:''}
-      <div class="row"><a class="s" target="_blank" rel="noopener" href="${esc(link)}">${url?'公式サイト':'ネットで調べる'}</a></div></div>`;
-    }).join('')||'<div class="empty">なし</div>';
+      ${u.league?`<div class="m">主な実績：${esc(u.league)}</div>`:''}
+      ${u.tie?`<div class="m">連携の内容：${esc(u.tie)}</div>`:''}
+      ${ogLine(d,u)}
+      ${kumaLine(d,u)}
+      ${u.note?`<div class="m">メモ：${esc(u.note)}</div>`:''}
+      ${u.checked?`<div class="m">最終確認日：${esc(u.checked)}</div>`:''}
+      <div class="row"><a class="s" target="_blank" rel="noopener" href="${esc(link)}">${safeUrl(u.url)?'公式サイト':'ネットで調べる'}</a></div></div>`}).join('')||'<div class="empty">なし</div>';
     h+='</div>';
   }
   return h;
 }
-
-/* ---------- 順心OG ---------- */
-function ogView(info){
-  const L=mine('OG'),U=mine('大学');
-  if(!L.length&&!info['OG出典']&&!U.some(u=>u['熊本出身']))return '<div class="note">まだ調べていません。管理用アプリで順心OGを調べて「保存」すると、ここに出ます。</div>';
-  const by={};L.forEach(p=>(by[p['大学名']]=by[p['大学名']]||[]).push(p));
-  let h=`<div class="note">${esc(info['OG出典']||'インカレ登録メンバー')}の各大学の登録メンバーから、出身校が藤枝順心の選手を抜き出しています。登録外の部員は含まれません。<span class="st">入学時も在籍</span> は${esc(info['入学年度']||'')}年4月にまだ在学している学年です。</div>`;
-  h+=Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([n,ps])=>{
-    const u=U.find(x=>norm(x['大学名'])==norm(n));
-    return `<div class="card"><b>${esc(n)}</b><span class="tag">${ps.length}名</span>${u?`<span class="tag" style="background:${sColor(u['区分'])};color:#fff">${esc(u['区分'])}</span>`:''}
-    <table class="ogt"><tr><th>名前</th><th>位置</th><th>学年</th><th></th></tr>${ps.map(p=>`<tr><td>${esc(p['名前'])}</td><td>${esc(p['ポジション'])}</td><td>${esc(p['学年'])}</td><td>${p['入学時も在籍']?'<span class="st">入学時も在籍</span>':''}</td></tr>`).join('')}</table></div>`;
-  }).join('')||'<div class="empty">該当なし</div>';
-  const none=U.filter(u=>u['順心OG']=='登録メンバーに該当なし').map(u=>u['大学名']);
+function ogView(d){
+  const O=d.og;
+  if(!O)return '<div class="note">まだ調べていません。管理用アプリで調べて保存すると、ここに出ます。</div>';
+  const inList=n=>d.univs.find(u=>norm(u.name)==norm(n));
+  const teams=O.teams.filter(t=>t.players.length).sort((a,b)=>b.players.length-a.players.length);
+  let h=`<div class="note">${esc(O.source)}の各大学の登録メンバー（最大30名）から、出身校が藤枝順心の選手を抜き出しています。登録外の部員は含まれません。${O.updated?'調査日：'+esc(O.updated)+'。':''}<span class="st">入学時も在籍</span> は${esc(O.entryYear)}年4月にまだ在学している学年です。</div>`;
+  h+=teams.map(t=>{const u=inList(t.univ),s=u&&STATUS.find(x=>x.k==u.status);
+    return `<div class="card"><b>${esc(t.univ)}</b><span class="tag">${t.players.length}名</span>${s?`<span class="tag" style="background:${s.c};color:#fff">${s.n}</span>`:''}
+    <table class="ogt"><tr><th>名前</th><th>位置</th><th>学年</th><th></th></tr>${t.players.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.pos)}</td><td>${esc(p.grade)}</td><td>${stay(d,p)?'<span class="st">入学時も在籍</span>':''}</td></tr>`).join('')}</table>
+    ${safeUrl(t.url)?`<div class="row"><a class="s" target="_blank" rel="noopener" href="${esc(t.url)}">名簿を見る</a></div>`:''}</div>`}).join('')||'<div class="empty">該当なし</div>';
+  const none=O.teams.filter(t=>!t.players.length).map(t=>t.univ);
   if(none.length)h+=`<div class="sec" style="margin-top:18px"><h2 style="background:#52606d"><span>登録メンバーにOGがいなかった大学</span></h2><div class="card m">${none.map(esc).join('、')}</div></div>`;
-  const un=U.filter(u=>String(u['順心OG']).includes('未確認')).map(u=>u['大学名']);
-  if(un.length)h+=`<div class="sec"><h2 style="background:#6b7280"><span>未確認（インカレ未出場で名簿が公開されていない）</span></h2><div class="card m">${un.map(esc).join('、')}</div></div>`;
-  const K=U.map(u=>({u,ps:kuP(u['熊本出身'])})).filter(x=>x.ps.length);
-  if(K.length)h+=`<div class="sec" style="margin-top:18px"><h2 style="background:#c2410c"><span>熊本出身の選手（在学中のみ）</span><span>${K.reduce((a,x)=>a+x.ps.length,0)}名</span></h2>`+K.map(({u,ps})=>`<div class="card"><b>${esc(u['大学名'])}</b><span class="tag">${ps.length}名</span><span class="tag" style="background:${sColor(u['区分'])};color:#fff">${esc(u['区分'])}</span><table class="ogt"><tr><th>名前</th><th>位置</th><th>学年</th><th>前所属</th></tr>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.pos)}</td><td>${esc(p.grade)}</td><td>${esc(p.from)}</td></tr>`).join('')}</table></div>`).join('')+'</div>';
+  if((O.unchecked||[]).length)h+=`<div class="sec"><h2 style="background:#6b7280"><span>未確認（インカレ未出場で名簿が公開されていない）</span></h2><div class="card m">${O.unchecked.map(esc).join('、')}</div></div>`;
+  const K=(O.kuma||[]).filter(t=>t.players.length);
+  if(K.length){h+=`<div class="sec" style="margin-top:18px"><h2 style="background:#c2410c"><span>熊本出身の選手（在学中のみ）</span><span>${K.reduce((a,t)=>a+t.players.length,0)}名</span></h2>${O.kumaNote?`<div class="note">${esc(O.kumaNote)}</div>`:''}`+K.map(t=>{const u=inList(t.univ),s=u&&STATUS.find(x=>x.k==u.status);return `<div class="card"><b>${esc(t.univ)}</b><span class="tag">${t.players.length}名</span>${s?`<span class="tag" style="background:${s.c};color:#fff">${s.n}</span>`:'<span class="tag w">リスト外</span>'}<table class="ogt"><tr><th>名前</th><th>位置</th><th>学年</th><th>出身校・クラブ</th></tr>${t.players.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.pos)}</td><td>${esc(p.grade)}</td><td>${esc(p.from)}</td></tr>`).join('')}</table>${safeUrl(t.url)?`<div class="row"><a class="s" target="_blank" rel="noopener" href="${esc(t.url)}">出典を見る</a></div>`:''}</div>`}).join('')+'</div>'}
   return h;
 }
 
-/* ---------- 目標・行動計画（ガントチャート／大学ごとの一覧） ---------- */
+/* ====== 目標・行動計画（ガントチャート／大学ごとの一覧） ====== */
 const dn=s=>Math.floor(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
-const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 const md=s=>s?s.slice(5).replace('-','/'):'';
-const task=x=>({text:x['内容'],start:okDate(x['開始'])?x['開始']:'',due:okDate(x['期限'])?x['期限']:'',done:!!x['完了'],univ:x['大学']||ALL});
 const span=x=>x.start&&x.due&&x.start!=x.due?md(x.start)+'〜'+md(x.due):(x.due?'期限 '+md(x.due):(x.start?md(x.start)+'〜':'日付未定'));
-function tGroups(ts){
-  const gs=[{name:ALL,c:'#1e7f46'}];
-  for(const [k,c] of STATUS)for(const u of mine('大学').filter(x=>x['区分']==k))gs.push({name:u['大学名'],c});
-  const known=new Set(gs.map(g=>norm(g.name)));
-  return gs.map(g=>({...g,items:ts.filter(x=>(known.has(norm(x.univ))?norm(x.univ):norm(ALL))==norm(g.name)).sort((a,b)=>(a.start||a.due||'9999').localeCompare(b.start||b.due||'9999'))})).filter(g=>g.items.length);
+const okD=x=>({...x,start:/^\d{4}-\d{2}-\d{2}$/.test(x.start||'')?x.start:'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:''});
+function tGroups(d){
+  const gs=[{id:'',name:'全体（大学共通）',c:'#1e7f46'}];
+  for(const s of STATUS)for(const u of d.univs.filter(x=>x.status==s.k))gs.push({id:u.id,name:u.name,c:s.c});
+  const known=new Set(gs.map(g=>g.id)),ts=d.tasks.map(okD);
+  return gs.map(g=>({...g,items:ts.filter(x=>(known.has(x.univ||'')?(x.univ||''):'')==g.id).sort((a,b)=>(a.start||a.due||'9999').localeCompare(b.start||b.due||'9999'))})).filter(g=>g.items.length);
 }
-function ganttView(ts){
+function ganttView(d){
   const DPX=2.6,LW=130,t0=dn(today());
-  const dt=ts.filter(x=>x.start||x.due);
-  if(!dt.length)return '<div class="empty">日付が入ったやることがまだありません。</div>';
+  const ts=d.tasks.map(okD).filter(x=>x.start||x.due);
+  if(!ts.length)return '<div class="empty">日付が入ったやることがまだありません。</div>';
   let mn=t0,mx=t0+90;
-  dt.forEach(x=>{mn=Math.min(mn,dn(x.start||x.due));mx=Math.max(mx,dn(x.due||x.start))});
-  const Dd=n=>new Date(n*864e5);
-  const s0=Dd(mn),s=Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth(),1)/864e5;
-  const e0=Dd(mx),e=Date.UTC(e0.getUTCFullYear(),e0.getUTCMonth()+1,1)/864e5;
+  ts.forEach(x=>{mn=Math.min(mn,dn(x.start||x.due));mx=Math.max(mx,dn(x.due||x.start))});
+  const D=n=>new Date(n*864e5);
+  const s0=D(mn),s=Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth(),1)/864e5;
+  const e0=D(mx),e=Date.UTC(e0.getUTCFullYear(),e0.getUTCMonth()+1,1)/864e5;
   const W=(e-s)*DPX,X=n=>(n-s)*DPX;
   let mh='',ml='',m=s,first=true;
-  while(m<e){const d=Dd(m),y=d.getUTCFullYear(),mo=d.getUTCMonth(),nx=Date.UTC(y,mo+1,1)/864e5;
+  while(m<e){const dt=D(m),y=dt.getUTCFullYear(),mo=dt.getUTCMonth(),nx=Date.UTC(y,mo+1,1)/864e5;
     mh+=`<div class="gm" style="left:${X(m)}px;width:${(nx-m)*DPX}px">${first||mo==0?y+'年':''}${mo+1}月</div>`;
     ml+=`<div class="gline" style="left:${LW+X(m)}px"></div>`;first=false;m=nx}
-  let rs='';
-  for(const g of tGroups(dt)){
-    rs+=`<div class="grow gh"><div class="glab" style="background:${g.c}">${esc(g.name)}</div><div class="gtrack" style="width:${W}px;background:${g.c}14"></div></div>`;
-    for(const x of g.items){
+  let rows='';
+  for(const g of tGroups(d)){
+    const it=g.items.filter(x=>x.start||x.due);if(!it.length)continue;
+    rows+=`<div class="grow gh"><div class="glab" style="background:${g.c}">${esc(g.name)}</div><div class="gtrack" style="width:${W}px;background:${g.c}14"></div></div>`;
+    for(const x of it){
       const a=dn(x.start||x.due),b=dn(x.due||x.start),pt=!x.start||!x.due||a==b;
-      rs+=`<div class="grow"><div class="glab ${x.done?'done':''}">${esc(x.text)}<div class="tl">${span(x)}</div></div><div class="gtrack" style="width:${W}px"><div class="gbar ${pt?'pt':''} ${x.done?'dn':''}" style="left:${X(Math.min(a,b))}px;width:${Math.max(Math.abs(b-a)+1,1)*DPX}px;background:${g.c}" title="${esc(x.text)}"><span>${esc(x.text)}</span></div></div></div>`;
+      rows+=`<div class="grow"><div class="glab ${x.done?'done':''}">${esc(x.text)}<div class="tl">${span(x)}</div></div><div class="gtrack" style="width:${W}px"><div class="gbar ${pt?'pt':''} ${x.done?'dn':''}" style="left:${X(Math.min(a,b))}px;width:${Math.max(Math.abs(b-a)+1,1)*DPX}px;background:${g.c}" title="${esc(x.text)}"><span>${esc(x.text)}</span></div></div></div>`;
     }
   }
   const td=t0>=s&&t0<e?`<div class="gtoday" style="left:${LW+X(t0)}px" title="今日"></div>`:'';
-  return `<div class="m" style="margin:0 0 6px">横にスクロールできます。オレンジの線が今日です。</div><div class="gwrap"><div class="gt">${ml}${td}<div class="ghead"><div class="glab">大学 ／ やること</div><div class="gtrack" style="width:${W}px;height:30px">${mh}</div></div>${rs}</div></div>`;
+  return `<div class="m" style="margin:0 0 6px">横にスクロールできます。オレンジの線が今日です。</div><div class="gwrap"><div class="gt">${ml}${td}<div class="ghead"><div class="glab">大学 ／ やること</div><div class="gtrack" style="width:${W}px;height:30px">${mh}</div></div>${rows}</div></div>`;
 }
-function taskList(ts){
-  const gs=tGroups(ts);
+const ck=x=>`<span class="ck ${x.done?'on':''}">${x.done?'✓':''}</span>`;
+function taskList(d){
+  const gs=tGroups(d);
   if(!gs.length)return '<div class="empty">まだありません</div>';
-  return gs.map(g=>`<div class="sec"><h2 style="background:${g.c}"><span>${esc(g.name)}</span><span>${g.items.length}件</span></h2>${g.items.map(x=>`<div class="card"><div class="chk"><span class="ck ${x.done?'on':''}">${x.done?'✓':''}</span><span class="${x.done?'done':''}">${esc(x.text)}</span></div><div class="m">${span(x)}</div></div>`).join('')}</div>`).join('');
+  return gs.map(g=>`<div class="sec"><h2 style="background:${g.c}"><span>${esc(g.name)}</span><span>${g.items.length}件</span></h2>${g.items.map(x=>`<div class="card"><div class="chk">${ck(x)}<span class="${x.done?'done':''}">${esc(x.text)}</span></div><div class="m">${span(x)}</div></div>`).join('')}</div>`).join('');
 }
-function planView(){
-  const L=mine('やること'),goals=L.filter(x=>x['種類']=='目標'),ts=L.filter(x=>x['種類']!='目標').map(task);
-  const gl=goals.map(x=>`<div class="card"><div class="chk"><span class="ck ${x['完了']?'on':''}">${x['完了']?'✓':''}</span><span class="${x['完了']?'done':''}">${esc(x['内容'])}</span></div><div class="m">${x['期限']?'期限：'+esc(x['期限']):'期限なし'}</div></div>`).join('')||'<div class="empty">まだありません</div>';
-  const undated=ts.filter(x=>!x.start&&!x.due);
+function planView(d){
+  const gl=d.goals.map(x=>`<div class="card"><div class="chk">${ck(x)}<span class="${x.done?'done':''}">${esc(x.text)}</span></div><div class="m">${x.due?'期限：'+esc(x.due):'期限なし'}</div></div>`).join('')||'<div class="empty">まだありません</div>';
+  const undated=d.tasks.map(okD).filter(x=>!x.start&&!x.due);
   return `<div class="sec"><h2 style="background:var(--main)"><span>目標</span></h2>${gl}</div>
-  <div class="sec"><h2 style="background:#0369a1"><span>行動計画（大学ごと・時系列）</span><span>${ts.filter(x=>!x.done).length}件 未完了</span></h2>
+  <div class="sec"><h2 style="background:#0369a1"><span>行動計画（大学ごと・時系列）</span><span>${d.tasks.filter(x=>!x.done).length}件 未完了</span></h2>
   <div class="seg"><button data-act="pv" data-v="gantt" class="${pv=='gantt'?'on':''}">ガントチャート</button><button data-act="pv" data-v="list" class="${pv=='list'?'on':''}">大学ごとの一覧</button></div>
-  ${pv=='gantt'?ganttView(ts)+(undated.length?`<div class="m">日付未定：${undated.map(x=>esc(x.text)).join('、')}（一覧で確認できます）</div>`:''):taskList(ts)}</div>`;
+  ${pv=='gantt'?ganttView(d)+(undated.length?`<div class="m">日付未定：${undated.map(x=>esc(x.text)).join('、')}（一覧で確認できます）</div>`:''):taskList(d)}</div>`;
 }
 function setView(){
   return `<div class="card"><b>この端末の設定</b><div class="m">合言葉を変えたときや、この端末で見られないようにしたいときに使います。</div>
@@ -291,12 +316,12 @@ document.addEventListener('click',e=>{
   if(a=='reload')load(localStorage.getItem(LS.key));
   if(a=='tgEx'){exOpen=!exOpen;render()}
   if(a=='pv'){pv=b.dataset.v;render()}
-  if(a=='logout'){localStorage.removeItem(LS.key);localStorage.removeItem(LS.cache);D=null;at='';msg='';render()}
+  if(a=='logout'){localStorage.removeItem(LS.key);localStorage.removeItem(LS.cache);RAW=null;KIDS={};at='';msg='';render()}
 });
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='lk')$('[data-act=login]').click()});
 
 /* 起動：前回の内容をすぐ出してから、裏で最新を取りに行く */
-try{const c=JSON.parse(localStorage.getItem(LS.cache)||'null');if(c){D=c.data;at=c.at}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(LS.cache)||'null');if(c){setData(c.data);at=c.at}}catch(e){}
 render();
 if(localStorage.getItem(LS.key)&&apiUrl())load(localStorage.getItem(LS.key));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
