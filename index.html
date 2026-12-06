@@ -50,6 +50,8 @@ table.kv th,table.kv td{border:0;padding:4px 10px;vertical-align:top}table.kv th
 .og{font-size:13px;margin-top:6px;padding:8px 10px;border-radius:8px;background:#fde8ef}.og b{color:#be185d}.og span{display:block;margin-top:2px}
 .og i,.st{font-style:normal;font-size:12px;background:var(--main);color:#fff;border-radius:8px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .ogt{margin-top:8px}.ogt td:last-child{white-space:nowrap}
+.og.ku{background:#fff1e0}.og.ku b{color:#c2410c}
+.card b{font-size:17px}.fac{font-size:15px;font-weight:700;color:var(--main);margin-top:3px;line-height:1.45}.fac.nf{color:var(--warnink);font-weight:400}.area{font-size:14px;color:var(--ink);margin-top:2px}
 .fold{display:block;width:100%;border:0;padding:0;margin:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .f label{display:block;font-size:13px;color:var(--sub);margin-top:10px}
 .f input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
@@ -165,6 +167,9 @@ function ogLine(u,info){
   const t=u['順心OG'];
   return info['OG出典']?`<div class="m">順心OG：${esc(t||'未調査')}</div>`:'';
 }
+/* 熊本出身：シートの「熊本出身」列（名前（位置・学年／前所属）、…）から読む */
+const kuP=t=>[...String(t||'').matchAll(/([^、（]+)（([^・）]*)・([^／）]*)／([^）]*)）/g)].map(m=>({name:m[1].trim(),pos:m[2],grade:m[3],from:m[4]}));
+function kumaLine(u){const ps=kuP(u['熊本出身']);if(!ps.length)return '';return `<div class="og ku"><b>熊本出身 ${ps.length}名</b><span>${ps.map(p=>`${esc(p.name)}（${esc(p.pos)}・${esc(p.grade)}／${esc(p.from)}）`).join('　')}</span></div>`}
 function univView(info){
   const L=mine('大学');
   let h='<div class="note">閲覧専用です。「確認済」は検索で裏づけを取った項目、それ以外は要調査です。大学の追加や区分の変更は管理用アプリで行い、「保存」するとここに反映されます。</div>';
@@ -178,13 +183,15 @@ function univView(info){
     h+=l.map(u=>{
       const url=safeUrl(u['公式サイト']),link=url||'https://www.google.com/search?q='+encodeURIComponent((u['大学名']||'')+' 女子サッカー部 推薦入試 募集要項');
       return `<div class="card"><b>${esc(u['大学名'])}</b>${verCol?(u['確認済']?'<span class="tag">確認済</span>':'<span class="tag w">要調査</span>'):''}
-      ${u['学部']||u['所在地']?`<div class="m">${[u['学部'],u['所在地']].filter(Boolean).map(esc).join(' ／ ')}</div>`:''}
+      ${u['学部']?`<div class="fac">${esc(u['学部'])}</div>`:'<div class="fac nf">学部不明</div>'}
+      ${u['所在地']?`<div class="area">所在地：${esc(u['所在地'])}</div>`:''}
       ${u['部員数']?`<div class="m">部員数：${esc(u['部員数'])}</div>`:''}
       ${dormLine(u)}
       ${sportBox(u)}
       ${u['主な実績']?`<div class="m">主な実績：${esc(u['主な実績'])}</div>`:''}
       ${u['連携の内容']?`<div class="m">連携の内容：${esc(u['連携の内容'])}</div>`:''}
       ${ogLine(u,info)}
+      ${kumaLine(u)}
       ${u['メモ']?`<div class="m">メモ：${esc(u['メモ'])}</div>`:''}
       ${u['最終確認日']?`<div class="m">最終確認日：${esc(u['最終確認日'])}</div>`:''}
       <div class="row"><a class="s" target="_blank" rel="noopener" href="${esc(link)}">${url?'公式サイト':'ネットで調べる'}</a></div></div>`;
@@ -197,7 +204,7 @@ function univView(info){
 /* ---------- 順心OG ---------- */
 function ogView(info){
   const L=mine('OG'),U=mine('大学');
-  if(!L.length&&!info['OG出典'])return '<div class="note">まだ調べていません。管理用アプリで順心OGを調べて「保存」すると、ここに出ます。</div>';
+  if(!L.length&&!info['OG出典']&&!U.some(u=>u['熊本出身']))return '<div class="note">まだ調べていません。管理用アプリで順心OGを調べて「保存」すると、ここに出ます。</div>';
   const by={};L.forEach(p=>(by[p['大学名']]=by[p['大学名']]||[]).push(p));
   let h=`<div class="note">${esc(info['OG出典']||'インカレ登録メンバー')}の各大学の登録メンバーから、出身校が藤枝順心の選手を抜き出しています。登録外の部員は含まれません。<span class="st">入学時も在籍</span> は${esc(info['入学年度']||'')}年4月にまだ在学している学年です。</div>`;
   h+=Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([n,ps])=>{
@@ -209,6 +216,8 @@ function ogView(info){
   if(none.length)h+=`<div class="sec" style="margin-top:18px"><h2 style="background:#52606d"><span>登録メンバーにOGがいなかった大学</span></h2><div class="card m">${none.map(esc).join('、')}</div></div>`;
   const un=U.filter(u=>String(u['順心OG']).includes('未確認')).map(u=>u['大学名']);
   if(un.length)h+=`<div class="sec"><h2 style="background:#6b7280"><span>未確認（インカレ未出場で名簿が公開されていない）</span></h2><div class="card m">${un.map(esc).join('、')}</div></div>`;
+  const K=U.map(u=>({u,ps:kuP(u['熊本出身'])})).filter(x=>x.ps.length);
+  if(K.length)h+=`<div class="sec" style="margin-top:18px"><h2 style="background:#c2410c"><span>熊本出身の選手（在学中のみ）</span><span>${K.reduce((a,x)=>a+x.ps.length,0)}名</span></h2>`+K.map(({u,ps})=>`<div class="card"><b>${esc(u['大学名'])}</b><span class="tag">${ps.length}名</span><span class="tag" style="background:${sColor(u['区分'])};color:#fff">${esc(u['区分'])}</span><table class="ogt"><tr><th>名前</th><th>位置</th><th>学年</th><th>前所属</th></tr>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.pos)}</td><td>${esc(p.grade)}</td><td>${esc(p.from)}</td></tr>`).join('')}</table></div>`).join('')+'</div>';
   return h;
 }
 
