@@ -144,7 +144,7 @@ async function load(key){
   busy=true;msg='';render();
   try{
     const r=await fetch(apiUrl(),{method:'POST',body:JSON.stringify({key})});
-    const j=await r.json();
+    let j;try{j=JSON.parse(await r.text())}catch(_){throw {bad:true}}
     if(!j.ok){
       if(j.error=='bad_key'){localStorage.removeItem(LS.key);msg='合言葉が違います。';msgErr=true}
       else{msg='窓口の設定が終わっていません（'+j.error+'）。';msgErr=true}
@@ -152,7 +152,7 @@ async function load(key){
       setData(j.data);at=j.at;localStorage.setItem(LS.key,key);
       localStorage.setItem(LS.cache,JSON.stringify({data:j.data,at}));msg='';msgErr=false;
     }
-  }catch(e){msg='読み込めませんでした。電波を確認して「最新にする」を押してください。'+(RAW?'（前回の内容を表示しています）':'');msgErr=true}
+  }catch(e){msg=(e&&e.bad?'窓口（GAS）が正しく動いていません。窓口のコードとデプロイを確認してください。':(navigator.onLine?'窓口（GAS）から読み込めませんでした。電波が良いのに続くときは、窓口のコードとデプロイを確認してください。':'読み込めませんでした。電波を確認して「最新にする」を押してください。'))+(RAW?'（前回の内容を表示しています）':'');msgErr=true}
   busy=false;render();
 }
 
