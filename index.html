@@ -8,22 +8,27 @@
 <title>進学ノート</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef7ef;--card:#fff;--ink:#1c2b21;--sub:#55685b;--line:#cfe3d3;--main:#1e7f46;--main2:#e2f3e6;--warn:#fff6d9;--warnink:#7a5b00}
+/* 見た目は管理用アプリ（アーティファクト版）に合わせる */
+:root{color-scheme:light;--bg:#eef7ef;--card:#fff;--ink:#1c2b21;--sub:#55685b;--line:#cfe3d3;--main:#1e7f46;--main2:#e2f3e6;--warn:#fff6d9;--warnink:#7a5b00}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 header{background:linear-gradient(135deg,#239150,#1e7f46);color:#fff;padding:14px max(4vw,14px) 12px}
 header h1{margin:0 0 10px;font-size:20px;font-weight:900;line-height:1.2}
 .kids{display:flex;gap:8px;flex-wrap:wrap}
 .kids button{border:1px solid #ffffff66;background:transparent;color:#fff;border-radius:22px;padding:8px 16px;font:inherit;font-size:15px;min-height:44px}
 .kids button.on{background:#fff;color:var(--main);font-weight:700;border-color:#fff}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,14px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,14px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav:empty{display:none}
 nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;min-height:44px}
 nav button.on{background:var(--main);color:#fff;border-color:var(--main)}
+nav button.rl{margin-left:auto;background:#fff;color:var(--main);border:2px solid var(--main);font-weight:700}
+nav button.rl:disabled{opacity:.6}
 main{max-width:860px;margin:auto;padding:16px max(4vw,14px) 60px}
-.who{font-size:14px;color:var(--sub);margin-bottom:10px}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-bottom:12px}
+.who{font-size:14px;color:var(--sub);margin-bottom:12px}
+.at{font-size:12px;color:var(--sub);margin:-6px 0 10px}
 .note{font-size:13px;background:var(--warn);color:var(--warnink);border-radius:8px;padding:10px 12px;margin-bottom:14px}
 .err{background:#fde8e8;color:#b91c1c}
 .sec{margin-bottom:22px}
@@ -32,18 +37,42 @@ main{max-width:860px;margin:auto;padding:16px max(4vw,14px) 60px}
 .card b{font-size:16px}
 .m{font-size:13px;color:var(--sub);margin-top:3px}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--main2);color:var(--main);margin-left:6px;vertical-align:2px}
+.tag.w{background:var(--warn);color:var(--warnink)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+a.s,button.s{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}
+button.p{font:inherit;background:var(--main);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:15px;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.done{text-decoration:line-through;color:var(--sub)}
 table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
 td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
-table.kv{margin-top:6px;font-size:13px;background:var(--main2);border-radius:8px;overflow:hidden}
-table.kv th,table.kv td{border:0;padding:4px 10px;vertical-align:top}table.kv th{width:6.5em;color:var(--sub);font-weight:400;white-space:nowrap}
-.done{text-decoration:line-through;color:var(--sub)}
-.st{font-size:12px;background:var(--main);color:#fff;border-radius:8px;padding:0 6px;white-space:nowrap}
-button.p{font:inherit;background:var(--main);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:15px;min-height:44px}
-button.s{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;min-height:36px}
-button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+table.kv{margin-top:6px;font-size:13px;background:#e0f2fe;border-radius:8px;overflow:hidden}
+table.kv th,table.kv td{border:0;padding:4px 10px;vertical-align:top}table.kv th{width:7.5em;color:var(--sub);font-weight:400;white-space:nowrap}
+.og{font-size:13px;margin-top:6px;padding:8px 10px;border-radius:8px;background:#fde8ef}.og b{color:#be185d}.og span{display:block;margin-top:2px}
+.og i,.st{font-style:normal;font-size:12px;background:var(--main);color:#fff;border-radius:8px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.ogt{margin-top:8px}.ogt td:last-child{white-space:nowrap}
+.fold{display:block;width:100%;border:0;padding:0;margin:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .f label{display:block;font-size:13px;color:var(--sub);margin-top:10px}
 .f input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 .empty{color:var(--sub);font-size:14px;padding:4px 2px}
+.seg{display:flex;gap:0;margin:0 0 12px;border:1px solid var(--main);border-radius:8px;overflow:hidden;width:max-content}.seg button{border:0;background:var(--card);color:var(--main);font:inherit;font-size:14px;padding:8px 16px;min-height:40px}.seg button.on{background:var(--main);color:#fff}
+.gwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.gt{position:relative;width:max-content}
+.grow{display:flex;border-top:1px solid var(--line);min-height:34px;position:relative;z-index:1}
+.glab{position:sticky;left:0;z-index:3;background:var(--card);width:130px;flex:none;padding:6px 8px;font-size:12px;line-height:1.35;border-right:1px solid var(--line);overflow:hidden}
+.grow.gh .glab{font-weight:700;font-size:13px;color:#fff}
+.grow.gh{min-height:28px}
+.ghead{display:flex;position:sticky;top:0;z-index:4;background:var(--main2)}.ghead .glab{background:var(--main2);font-weight:700;color:var(--main)}
+.gm{position:absolute;top:0;font-size:11px;padding:6px 4px;color:var(--main);white-space:nowrap;border-left:1px solid var(--line);height:100%}
+.gtrack{position:relative;flex:none}
+.gline{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line);z-index:0}
+.gtoday{position:absolute;top:0;bottom:0;border-left:2px solid #f59e0b;z-index:2;pointer-events:none}
+.gbar{position:absolute;top:6px;height:22px;border-radius:5px;color:#fff;font-size:11px;padding:0 6px;white-space:nowrap;line-height:22px;min-width:10px}
+.gbar.pt{width:12px!important;padding:0;border-radius:50%;transform:translateX(-6px)}
+.gbar span{position:absolute;left:calc(100% + 4px);color:var(--ink)}
+.gbar.dn{opacity:.4}.gbar.dn span{text-decoration:line-through}
+.tl{font-size:12px;color:var(--sub);white-space:nowrap}
+.chk{display:flex;gap:10px;align-items:flex-start}.ck{flex:none;width:20px;height:20px;border:2px solid var(--line);border-radius:4px;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}.ck.on{background:var(--main);border-color:var(--main)}
+@media(max-width:600px){table{font-size:13px}}
 </style>
 </head>
 <body>
@@ -51,25 +80,32 @@ button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offse
 <nav id="tabs"></nav>
 <main id="main"></main>
 <script>
-/* 家族向けの閲覧専用画面。データはスプレッドシート（GASの窓口経由）から読むだけ。
+/* 家族向けの閲覧専用画面。データは進学管理ノートシート（GASの窓口経由）から読むだけ。
    合言葉はこの端末の localStorage にだけ保存し、このファイルには書かない。 */
 const API_URL='https://script.google.com/macros/s/AKfycbw83fORfVml2bQ30M53N1-ptru74Yb8jyBhN50dCUpq_1AJKBQ5fqQ2wx_zCnnJ5WK3/exec';   // GASの窓口「進学管理ノート 窓口」（合言葉がないとデータは返らない）
-const ORDER=[['第一希望','#b91c1c'],['第二希望','#c2410c'],['第三希望','#a16207'],['気になる大学','#0369a1'],['候補（未検討）','#52606d'],['除外大学','#6b7280']];
-const TABS=[['univ','大学リスト'],['og','順心OG'],['plan','目標・やること'],['set','設定']];
+const STATUS=[['第一希望','#b91c1c'],['第二希望','#c2410c'],['第三希望','#a16207'],['気になる大学','#0369a1'],['候補（未検討）','#52606d'],['除外大学','#6b7280']];
+const EX='除外大学',ALL='全体（大学共通）';
+const TABS=[['univ','大学リスト'],['og','順心OG'],['plan','目標・行動計画'],['set','設定']];
 const LS={key:'snc_key',url:'snc_url',cache:'snc_cache'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,at='',cur=null,tab='univ',busy=false,msg='',msgErr=false;
+const norm=t=>String(t||'').replace(/[\s　]/g,'');
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+let D=null,at='',cur=null,tab='univ',busy=false,msg='',msgErr=false,exOpen=false,pv='gantt';
 
 const apiUrl=()=>API_URL||localStorage.getItem(LS.url)||'';
-/* シートの2次元配列 → 見出し名で引けるオブジェクトの配列 */
+/* シートの2次元配列 → 見出し名で引けるオブジェクトの配列（列の増減・並び替えに強くする） */
 function rows(name){
   const v=(D&&D[name])||[];if(v.length<2)return[];
   const h=v[0];
   return v.slice(1).filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));
 }
+const has=(name,col)=>!!(D&&D[name]&&D[name][0]&&D[name][0].includes(col));
 const kids=()=>rows('情報').map(r=>r['子ども']).filter(Boolean);
 const mine=n=>rows(n).filter(r=>r['子ども']==cur);
+const sColor=k=>(STATUS.find(s=>s[0]==k)||[0,'#52606d'])[1];
 
 async function load(key){
   busy=true;msg='';render();
@@ -92,17 +128,16 @@ function render(){
   if(!key||!apiUrl()){$('#kids').innerHTML='';$('#tabs').innerHTML='';$('#main').innerHTML=loginView();return}
   const ks=kids();if(!ks.includes(cur))cur=ks[0]||null;
   $('#kids').innerHTML=ks.map(k=>`<button data-kid="${esc(k)}" class="${k==cur?'on':''}">${esc(k)}</button>`).join('');
-  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('');
-  let h=`<div class="bar"><button class="s" data-act="reload" ${busy?'disabled':''}>${busy?'読み込み中…':'最新にする'}</button><span>${at?'取得：'+fmt(at):''}</span></div>`;
-  if(msg)h+=`<div class="note ${msgErr?'err':''}">${esc(msg)}</div>`;
-  if(!D){$('#main').innerHTML=h+(busy?'':'<div class="empty">データがまだありません</div>');return}
-  if(!cur){$('#main').innerHTML=h+'<div class="empty">スプレッドシートに子どもが登録されていません</div>';return}
+  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')+`<button class="rl" data-act="reload" ${busy?'disabled':''}>${busy?'読み込み中…':'最新にする'}</button>`;
+  let h=msg?`<div class="note ${msgErr?'err':''}">${esc(msg)}</div>`:'';
+  if(!D){$('#main').innerHTML=h+(busy?'<div class="empty">データを読み込んでいます…</div>':'<div class="empty">データがまだありません</div>');return}
+  if(!cur){$('#main').innerHTML=h+'<div class="empty">進学管理ノートシートに子どもが登録されていません</div>';return}
   const info=rows('情報').find(r=>r['子ども']==cur)||{};
-  if(tab!='set')h+=`<div class="who">${esc(cur)}${info['学校']?'（'+esc(info['学校'])+'）':''}　目標：${esc(info['目標'])}</div>`;
+  if(tab!='set')h+=`<div class="who">${esc(cur)}${info['学校']?'（'+esc(info['学校'])+'）':''}　目標：${esc(info['目標'])}</div>`+(at?`<div class="at">取得：${fmt(at)}${info['更新日']?'　管理アプリで保存：'+esc(info['更新日']):''}</div>`:'');
   h+=({univ:univView,og:ogView,plan:planView,set:setView})[tab](info);
   $('#main').innerHTML=h;
 }
-const fmt=s=>{const d=new Date(s);return isNaN(d)?s:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const fmt=s=>{const d=new Date(s);return isNaN(d)?s:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`};
 
 function loginView(){
   return `<div class="card f"><b>はじめに合言葉を入れてください</b>
@@ -112,38 +147,120 @@ function loginView(){
   <div style="margin-top:14px"><button class="p" data-act="login" ${busy?'disabled':''}>${busy?'確認中…':'はじめる'}</button></div>
   ${msg?`<div class="note err" style="margin-top:12px">${esc(msg)}</div>`:''}</div>`;
 }
-function univView(){
+
+/* ---------- 大学リスト（アーティファクト版のカードと同じ並び） ---------- */
+const dormLine=u=>{const n=u['寮']||'未確認',ok=n.startsWith('あり');return `<div class="m">寮：<span class="tag ${ok?'':'w'}" style="margin-left:0">${esc(n)}</span>${u['寮の詳細']?' '+esc(u['寮の詳細']):''}</div>`};
+function sportBox(u){
+  const r=[['所属リーグ',u['所属リーグ']],['2025順位',u['2025順位']],['2026順位',u['2026順位']],['インカレ2025',u['インカレ2025']],['インカレ2026',u['インカレ2026']]].filter(x=>x[1]);
+  if(u['連携クラブ']||u['クラブチーム名'])r.push(['連携クラブ',(u['連携クラブ']||'未確認')+(u['クラブチーム名']?'：'+u['クラブチーム名']:'')]);
+  if(!has('大学','所属リーグ')&&u['リーグ・実績'])r.push(['リーグ・実績',u['リーグ・実績']]);
+  return r.length?`<table class="kv">${r.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`:'';
+}
+function ogLine(u,info){
+  const ps=mine('OG').filter(p=>norm(p['大学名'])==norm(u['大学名']));
+  if(ps.length){
+    const season=String(info['OG出典']||'').match(/20\d\d/);
+    return `<div class="og"><b>順心OG ${ps.length}名</b>${season?'（'+season[0]+'年度）':''}<span>${ps.map(p=>`${esc(p['名前'])}（${esc(p['ポジション'])}・${esc(p['学年'])}）${p['入学時も在籍']?'<i>入学時も在籍</i>':''}`).join('　')}</span></div>`;
+  }
+  const t=u['順心OG'];
+  return info['OG出典']?`<div class="m">順心OG：${esc(t||'未調査')}</div>`:'';
+}
+function univView(info){
   const L=mine('大学');
-  let h='<div class="note">閲覧専用です。大学の追加や区分の変更は、管理用のアプリ（Claude）で行い「保存」すると、ここに反映されます。</div>';
-  const known=ORDER.map(o=>o[0]);
-  const groups=[...ORDER,...[...new Set(L.map(u=>u['区分']).filter(k=>!known.includes(k)))].map(k=>[k,'#52606d'])];
+  let h='<div class="note">閲覧専用です。「確認済」は検索で裏づけを取った項目、それ以外は要調査です。大学の追加や区分の変更は管理用アプリで行い、「保存」するとここに反映されます。</div>';
+  const known=STATUS.map(s=>s[0]);
+  const groups=[...STATUS,...[...new Set(L.map(u=>u['区分']).filter(k=>!known.includes(k)))].map(k=>[k,'#52606d'])];
+  const verCol=has('大学','確認済');
   for(const [k,c] of groups){
-    const l=L.filter(u=>u['区分']==k);
-    h+=`<div class="sec"><h2 style="background:${c}"><span>${esc(k)}</span><span>${l.length}校</span></h2>`;
+    const l=L.filter(u=>u['区分']==k),fold=k==EX;
+    h+=`<div class="sec">${fold?`<button class="fold" data-act="tgEx" aria-expanded="${exOpen}">`:''}<h2 style="background:${c}"><span>${fold?(exOpen?'▼ ':'▶ '):''}${esc(k)}</span><span>${l.length}校${fold&&!exOpen?'（タップで表示）':''}</span></h2>${fold?'</button>':''}`;
+    if(fold&&!exOpen){h+='</div>';continue}
     h+=l.map(u=>{
-      const kv=[['所在地',u['所在地']],['学部',u['学部']],['寮',[u['寮'],u['寮の詳細']].filter(Boolean).join('：')],['リーグ・実績',u['リーグ・実績']],['クラブ連携',u['クラブ連携']],['順心OG',u['順心OG']],['メモ',u['メモ']]].filter(x=>x[1]);
-      return `<div class="card"><b>${esc(u['大学名'])}</b>${kv.length?`<table class="kv">${kv.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`:''}</div>`;
+      const url=safeUrl(u['公式サイト']),link=url||'https://www.google.com/search?q='+encodeURIComponent((u['大学名']||'')+' 女子サッカー部 推薦入試 募集要項');
+      return `<div class="card"><b>${esc(u['大学名'])}</b>${verCol?(u['確認済']?'<span class="tag">確認済</span>':'<span class="tag w">要調査</span>'):''}
+      ${u['学部']||u['所在地']?`<div class="m">${[u['学部'],u['所在地']].filter(Boolean).map(esc).join(' ／ ')}</div>`:''}
+      ${dormLine(u)}
+      ${sportBox(u)}
+      ${u['主な実績']?`<div class="m">主な実績：${esc(u['主な実績'])}</div>`:''}
+      ${u['連携の内容']?`<div class="m">連携の内容：${esc(u['連携の内容'])}</div>`:''}
+      ${ogLine(u,info)}
+      ${u['メモ']?`<div class="m">メモ：${esc(u['メモ'])}</div>`:''}
+      ${u['最終確認日']?`<div class="m">最終確認日：${esc(u['最終確認日'])}</div>`:''}
+      <div class="row"><a class="s" target="_blank" rel="noopener" href="${esc(link)}">${url?'公式サイト':'ネットで調べる'}</a></div></div>`;
     }).join('')||'<div class="empty">なし</div>';
     h+='</div>';
   }
   return h;
 }
+
+/* ---------- 順心OG ---------- */
 function ogView(info){
-  const L=mine('OG');
-  if(!L.length)return '<div class="empty">順心OGのデータはまだありません</div>';
+  const L=mine('OG'),U=mine('大学');
+  if(!L.length&&!info['OG出典'])return '<div class="note">まだ調べていません。管理用アプリで順心OGを調べて「保存」すると、ここに出ます。</div>';
   const by={};L.forEach(p=>(by[p['大学名']]=by[p['大学名']]||[]).push(p));
-  let h=`<div class="note">${esc(info['OG出典']||'インカレ登録メンバー')}から、藤枝順心出身の選手を抜き出しています。<span class="st">入学時も在籍</span> は${esc(info['入学年度']||'')}年4月にまだ在学している学年です。</div>`;
-  h+=Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([u,ps])=>`<div class="card"><b>${esc(u)}</b><span class="tag">${ps.length}名</span>
-   <table style="margin-top:8px"><tr><th>名前</th><th>位置</th><th>学年</th><th></th></tr>${ps.map(p=>`<tr><td>${esc(p['名前'])}</td><td>${esc(p['ポジション'])}</td><td>${esc(p['学年'])}</td><td>${p['入学時も在籍']?'<span class="st">入学時も在籍</span>':''}</td></tr>`).join('')}</table></div>`).join('');
+  let h=`<div class="note">${esc(info['OG出典']||'インカレ登録メンバー')}の各大学の登録メンバーから、出身校が藤枝順心の選手を抜き出しています。登録外の部員は含まれません。<span class="st">入学時も在籍</span> は${esc(info['入学年度']||'')}年4月にまだ在学している学年です。</div>`;
+  h+=Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([n,ps])=>{
+    const u=U.find(x=>norm(x['大学名'])==norm(n));
+    return `<div class="card"><b>${esc(n)}</b><span class="tag">${ps.length}名</span>${u?`<span class="tag" style="background:${sColor(u['区分'])};color:#fff">${esc(u['区分'])}</span>`:''}
+    <table class="ogt"><tr><th>名前</th><th>位置</th><th>学年</th><th></th></tr>${ps.map(p=>`<tr><td>${esc(p['名前'])}</td><td>${esc(p['ポジション'])}</td><td>${esc(p['学年'])}</td><td>${p['入学時も在籍']?'<span class="st">入学時も在籍</span>':''}</td></tr>`).join('')}</table></div>`;
+  }).join('')||'<div class="empty">該当なし</div>';
+  const none=U.filter(u=>u['順心OG']=='登録メンバーに該当なし').map(u=>u['大学名']);
+  if(none.length)h+=`<div class="sec" style="margin-top:18px"><h2 style="background:#52606d"><span>登録メンバーにOGがいなかった大学</span></h2><div class="card m">${none.map(esc).join('、')}</div></div>`;
+  const un=U.filter(u=>String(u['順心OG']).includes('未確認')).map(u=>u['大学名']);
+  if(un.length)h+=`<div class="sec"><h2 style="background:#6b7280"><span>未確認（インカレ未出場で名簿が公開されていない）</span></h2><div class="card m">${un.map(esc).join('、')}</div></div>`;
   return h;
 }
+
+/* ---------- 目標・行動計画（ガントチャート／大学ごとの一覧） ---------- */
+const dn=s=>Math.floor(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const md=s=>s?s.slice(5).replace('-','/'):'';
+const task=x=>({text:x['内容'],start:okDate(x['開始'])?x['開始']:'',due:okDate(x['期限'])?x['期限']:'',done:!!x['完了'],univ:x['大学']||ALL});
+const span=x=>x.start&&x.due&&x.start!=x.due?md(x.start)+'〜'+md(x.due):(x.due?'期限 '+md(x.due):(x.start?md(x.start)+'〜':'日付未定'));
+function tGroups(ts){
+  const gs=[{name:ALL,c:'#1e7f46'}];
+  for(const [k,c] of STATUS)for(const u of mine('大学').filter(x=>x['区分']==k))gs.push({name:u['大学名'],c});
+  const known=new Set(gs.map(g=>norm(g.name)));
+  return gs.map(g=>({...g,items:ts.filter(x=>(known.has(norm(x.univ))?norm(x.univ):norm(ALL))==norm(g.name)).sort((a,b)=>(a.start||a.due||'9999').localeCompare(b.start||b.due||'9999'))})).filter(g=>g.items.length);
+}
+function ganttView(ts){
+  const DPX=2.6,LW=130,t0=dn(today());
+  const dt=ts.filter(x=>x.start||x.due);
+  if(!dt.length)return '<div class="empty">日付が入ったやることがまだありません。</div>';
+  let mn=t0,mx=t0+90;
+  dt.forEach(x=>{mn=Math.min(mn,dn(x.start||x.due));mx=Math.max(mx,dn(x.due||x.start))});
+  const Dd=n=>new Date(n*864e5);
+  const s0=Dd(mn),s=Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth(),1)/864e5;
+  const e0=Dd(mx),e=Date.UTC(e0.getUTCFullYear(),e0.getUTCMonth()+1,1)/864e5;
+  const W=(e-s)*DPX,X=n=>(n-s)*DPX;
+  let mh='',ml='',m=s,first=true;
+  while(m<e){const d=Dd(m),y=d.getUTCFullYear(),mo=d.getUTCMonth(),nx=Date.UTC(y,mo+1,1)/864e5;
+    mh+=`<div class="gm" style="left:${X(m)}px;width:${(nx-m)*DPX}px">${first||mo==0?y+'年':''}${mo+1}月</div>`;
+    ml+=`<div class="gline" style="left:${LW+X(m)}px"></div>`;first=false;m=nx}
+  let rs='';
+  for(const g of tGroups(dt)){
+    rs+=`<div class="grow gh"><div class="glab" style="background:${g.c}">${esc(g.name)}</div><div class="gtrack" style="width:${W}px;background:${g.c}14"></div></div>`;
+    for(const x of g.items){
+      const a=dn(x.start||x.due),b=dn(x.due||x.start),pt=!x.start||!x.due||a==b;
+      rs+=`<div class="grow"><div class="glab ${x.done?'done':''}">${esc(x.text)}<div class="tl">${span(x)}</div></div><div class="gtrack" style="width:${W}px"><div class="gbar ${pt?'pt':''} ${x.done?'dn':''}" style="left:${X(Math.min(a,b))}px;width:${Math.max(Math.abs(b-a)+1,1)*DPX}px;background:${g.c}" title="${esc(x.text)}"><span>${esc(x.text)}</span></div></div></div>`;
+    }
+  }
+  const td=t0>=s&&t0<e?`<div class="gtoday" style="left:${LW+X(t0)}px" title="今日"></div>`:'';
+  return `<div class="m" style="margin:0 0 6px">横にスクロールできます。オレンジの線が今日です。</div><div class="gwrap"><div class="gt">${ml}${td}<div class="ghead"><div class="glab">大学 ／ やること</div><div class="gtrack" style="width:${W}px;height:30px">${mh}</div></div>${rs}</div></div>`;
+}
+function taskList(ts){
+  const gs=tGroups(ts);
+  if(!gs.length)return '<div class="empty">まだありません</div>';
+  return gs.map(g=>`<div class="sec"><h2 style="background:${g.c}"><span>${esc(g.name)}</span><span>${g.items.length}件</span></h2>${g.items.map(x=>`<div class="card"><div class="chk"><span class="ck ${x.done?'on':''}">${x.done?'✓':''}</span><span class="${x.done?'done':''}">${esc(x.text)}</span></div><div class="m">${span(x)}</div></div>`).join('')}</div>`).join('');
+}
 function planView(){
-  const L=mine('やること'),g=L.filter(x=>x['種類']=='目標'),t=L.filter(x=>x['種類']!='目標');
-  const when=x=>x['開始']&&x['期限']?x['開始']+' 〜 '+x['期限']:(x['期限']?'期限：'+x['期限']:(x['開始']?x['開始']+' 〜':'日付未定'));
-  const item=x=>`<div class="card"><span class="${x['完了']?'done':''}">${x['完了']?'✓ ':''}${esc(x['内容'])}</span>
-    <div class="m">${[x['大学']&&x['大学']!='全体（大学共通）'?x['大学']:'',when(x)].filter(Boolean).map(esc).join('　')}</div></div>`;
-  return `<div class="sec"><h2 style="background:var(--main)"><span>目標</span></h2>${g.map(item).join('')||'<div class="empty">まだありません</div>'}</div>
-  <div class="sec"><h2 style="background:#0369a1"><span>やること</span><span>${t.filter(x=>!x['完了']).length}件 未完了</span></h2>${t.map(item).join('')||'<div class="empty">まだありません</div>'}</div>`;
+  const L=mine('やること'),goals=L.filter(x=>x['種類']=='目標'),ts=L.filter(x=>x['種類']!='目標').map(task);
+  const gl=goals.map(x=>`<div class="card"><div class="chk"><span class="ck ${x['完了']?'on':''}">${x['完了']?'✓':''}</span><span class="${x['完了']?'done':''}">${esc(x['内容'])}</span></div><div class="m">${x['期限']?'期限：'+esc(x['期限']):'期限なし'}</div></div>`).join('')||'<div class="empty">まだありません</div>';
+  const undated=ts.filter(x=>!x.start&&!x.due);
+  return `<div class="sec"><h2 style="background:var(--main)"><span>目標</span></h2>${gl}</div>
+  <div class="sec"><h2 style="background:#0369a1"><span>行動計画（大学ごと・時系列）</span><span>${ts.filter(x=>!x.done).length}件 未完了</span></h2>
+  <div class="seg"><button data-act="pv" data-v="gantt" class="${pv=='gantt'?'on':''}">ガントチャート</button><button data-act="pv" data-v="list" class="${pv=='list'?'on':''}">大学ごとの一覧</button></div>
+  ${pv=='gantt'?ganttView(ts)+(undated.length?`<div class="m">日付未定：${undated.map(x=>esc(x.text)).join('、')}（一覧で確認できます）</div>`:''):taskList(ts)}</div>`;
 }
 function setView(){
   return `<div class="card"><b>この端末の設定</b><div class="m">合言葉を変えたときや、この端末で見られないようにしたいときに使います。</div>
@@ -162,6 +279,8 @@ document.addEventListener('click',e=>{
     load(k);
   }
   if(a=='reload')load(localStorage.getItem(LS.key));
+  if(a=='tgEx'){exOpen=!exOpen;render()}
+  if(a=='pv'){pv=b.dataset.v;render()}
   if(a=='logout'){localStorage.removeItem(LS.key);localStorage.removeItem(LS.cache);D=null;at='';msg='';render()}
 });
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='lk')$('[data-act=login]').click()});
@@ -170,7 +289,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='lk')$('
 try{const c=JSON.parse(localStorage.getItem(LS.cache)||'null');if(c){D=c.data;at=c.at}}catch(e){}
 render();
 if(localStorage.getItem(LS.key)&&apiUrl())load(localStorage.getItem(LS.key));
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 </script>
 </body>
 </html>
