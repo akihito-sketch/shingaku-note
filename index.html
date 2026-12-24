@@ -122,7 +122,7 @@ function fromSheet(tabs){
     if(o['OG出典']||o['OG年度']){const O=og(d);O.source=o['OG出典'];O.season=o['OG年度'];O.entryYear=+o['入学年度']||'';O.updated=o['OG調査日'];O.kumaNote=o['熊本出身の注記']}});
   const kuFromUniv=!tabs['熊本出身'];
   table(tabs['大学']).forEach(o=>{if(!o['大学名'])return;const d=get(o['子どもID'],o['子ども']);
-    d.univs.push({id:o['ID']||rid(),status:stKey(o['区分']),name:o['大学名'],area:o['所在地'],faculty:o['学部'],members:o['部員数'],dorm:dormKey(o['寮']),dormNote:o['寮の詳細'],leagueName:o['所属リーグ'],rank2025:o['2025順位'],rank2026:o['2026順位'],inc2025:o['インカレ2025'],inc2026:o['インカレ2026'],clubTie:o['連携クラブ']=='あり'?'yes':(o['連携クラブ']=='なし'?'no':''),clubName:o['クラブチーム名'],league:o['主な実績'],tie:o['連携の内容'],note:o['メモ'],verified:o['確認済']=='○',checked:o['最終確認日'],url:o['公式サイト'],pro:o['プロ輩出']});
+    d.univs.push({id:o['ID']||rid(),status:stKey(o['区分']),name:o['大学名'],area:o['所在地'],faculty:o['学部'],members:o['部員数'],dorm:dormKey(o['寮']),dormNote:o['寮の詳細'],leagueName:o['所属リーグ'],rank2025:o['2025順位'],rank2026:o['2026順位'],inc2025:o['インカレ2025'],inc2026:o['インカレ2026'],clubTie:o['連携クラブ']=='あり'?'yes':(o['連携クラブ']=='なし'?'no':''),clubName:o['クラブチーム名'],league:o['主な実績'],tie:o['連携の内容'],note:o['メモ'],verified:o['確認済']=='○',checked:o['最終確認日'],url:o['公式サイト'],pro:o['プロ輩出'],trial:o['練習参加']});
     if(kuFromUniv){const ps=kuParse(o['熊本出身']);if(ps.length)og(d).kuma.push({univ:o['大学名'],url:'',players:ps})}});
   table(tabs['OG']).forEach(o=>{if(!o['大学名'])return;const d=get(o['子どもID'],o['子ども']),O=og(d),st=o['状態'];
     if(st=='未確認'){O.unchecked.push(o['大学名']);return}
@@ -190,6 +190,9 @@ const sportBox=u=>{
   if(u.pro)r.push(['プロ輩出',u.pro]);
   return r.length?`<table class="kv">${r.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`:'';
 };
+/* 練習参加：文の中の https://〜 は「申し込みページ」のリンクにする */
+const trialLine=u=>{if(!u.trial)return '';const m=String(u.trial).match(/https:\/\/[^\s　）)、。]+/),t=String(u.trial).replace(/https:\/\/[^\s　）)、。]+/g,'').replace(/[（(]\s*[）)]/g,'').trim();
+  return `<div class="m">練習参加：${esc(t)}${m?` <a class="s" style="display:inline-block;min-height:0;padding:2px 8px" target="_blank" rel="noopener" href="${esc(m[0])}">申し込みページ</a>`:''}</div>`};
 const dormLine=u=>{const k=u.dorm||'',n=(DORM.find(x=>x[0]==k)||DORM[0])[1];return `<div class="m">寮：<span class="tag ${k&&k!='none'?'':'w'}" style="margin-left:0">${n}</span>${u.dormNote?' '+esc(u.dormNote):''}</div>`};
 const ogTeam=(d,n)=>d.og&&d.og.teams?d.og.teams.find(t=>norm(t.univ)==norm(n)):null;
 function stay(d,p){const e=+(d.og&&d.og.entryYear)||0,s=+(d.og&&d.og.season)||0,g=parseInt(p.grade)||0;return !!(e&&s&&g&&g+(e-s)<=4)}
@@ -222,6 +225,7 @@ function univView(d){
       ${u.tie?`<div class="m">連携の内容：${esc(u.tie)}</div>`:''}
       ${ogLine(d,u)}
       ${kumaLine(d,u)}
+      ${trialLine(u)}
       ${u.note?`<div class="m">メモ：${esc(u.note)}</div>`:''}
       ${u.checked?`<div class="m">最終確認日：${esc(u.checked)}</div>`:''}
       <div class="row"><a class="s" target="_blank" rel="noopener" href="${esc(link)}">${safeUrl(u.url)?'公式サイト':'ネットで調べる'}</a></div></div>`}).join('')||'<div class="empty">なし</div>';
