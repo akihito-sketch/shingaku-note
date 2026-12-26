@@ -8,8 +8,10 @@
 <title>進学ノート</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* 見た目と表示の中身は管理用アプリ（アーティファクト版）の「見るだけ」表示と同じ */
 :root{color-scheme:light;--bg:#eef7ef;--card:#fff;--ink:#1c2b21;--sub:#55685b;--line:#cfe3d3;--main:#1e7f46;--main2:#e2f3e6;--warn:#fff6d9;--warnink:#7a5b00}
@@ -55,6 +57,7 @@ table.kv th,table.kv td{border:0;padding:4px 10px;vertical-align:top}table.kv th
 .ogt{margin-top:8px}.ogt td:last-child{white-space:nowrap}
 .fac{font-size:15px;font-weight:700;color:var(--main);margin-top:3px;line-height:1.45}.fac.nf{color:var(--warnink);font-weight:400}.area{font-size:14px;color:var(--ink);margin-top:2px}
 .fold{display:block;width:100%;border:0;padding:0;margin:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.fold.uh{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}.ar{flex:none;color:var(--sub);font-size:13px}.card.sh{padding:2px 14px}
 .f label{display:block;font-size:13px;color:var(--sub);margin-top:10px}
 .f input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 .empty{color:var(--sub);font-size:14px;padding:4px 2px}
@@ -99,7 +102,8 @@ const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const rid=()=>'i'+Math.random().toString(36).slice(2,9);
-let RAW=null,KIDS={},at='',cur=null,tab='univ',busy=false,msg='',msgErr=false,exOpen=false,pv='gantt';
+let RAW=null,KIDS={},at='',cur=null,tab='univ',busy=false,msg='',msgErr=false,pv='gantt';
+const OPEN=new Set(); // 開いている区分（s:区分）と大学（u:ID）。起動時はすべて閉じる
 const apiUrl=()=>API_URL||localStorage.getItem(LS.url)||'';
 
 /* ====== シート → 子どもごとのデータ（アーティファクト版の fromSheet と同じ） ====== */
@@ -168,7 +172,7 @@ function render(){
   if(tab=='set'){$('#main').innerHTML=h+setView();return}
   if(!cur){$('#main').innerHTML=h+'<div class="empty">進学管理ノートシートに子どもが登録されていません</div>';return}
   const d=KIDS[cur];
-  h+=`<div class="who">${esc(d.name)}${d.sub?'（'+esc(d.sub)+'）':''}　目標：${esc(d.target)}</div>`+(at?`<div class="at">取得：${fmt(at)}${d.saved?'　管理アプリで保存：'+esc(d.saved):''}</div>`:'');
+  h+=`<div class="who">${esc(d.name)}${d.sub?'（'+esc(d.sub)+'）':''}　目標：${esc(d.target)}</div>`+(at?`<div class="at">${busy?'前回の内容を表示中（最新を確認しています）　':''}取得：${fmt(at)}${d.saved?'　管理アプリで保存：'+esc(d.saved):''}</div>`:'');
   h+=({univ:univView,og:ogView,plan:planView,info:infoView})[tab](d);
   $('#main').innerHTML=h;
 }
@@ -211,11 +215,15 @@ function univView(d){
   let h='<div class="note">この画面は見るだけです。「確認済」は検索で裏づけを取った項目、それ以外は要調査です。変更は管理用アプリで行うと、進学管理ノートシートを通してここに反映されます。</div>';
   for(const s of STATUS){
     const l=d.univs.filter(u=>u.status==s.k);
-    const fold=s.k=='ex';
-    h+=`<div class="sec">${fold?`<button class="fold" data-act="tgEx" aria-expanded="${exOpen}">`:''}<h2 style="background:${s.c}"><span>${fold?(exOpen?'▼ ':'▶ '):''}${s.n}</span><span>${l.length}校${fold&&!exOpen?'（タップで表示）':''}</span></h2>${fold?'</button>':''}`;
-    if(fold&&!exOpen){h+='</div>';continue}
+    /* 第一〜第三希望は大学名だけ出す。ほかの区分は見出しだけにする。どちらもタップで開く */
+    const fold=!['1','2','3'].includes(s.k),open=!fold||OPEN.has('s:'+s.k);
+    h+=`<div class="sec">${fold?`<button class="fold" data-act="tg" data-v="s:${s.k}" aria-expanded="${open}">`:''}<h2 style="background:${s.c}"><span>${fold?(open?'▼ ':'▶ '):''}${s.n}</span><span>${l.length}校${open?'':'（タップで表示）'}</span></h2>${fold?'</button>':''}`;
+    if(!open){h+='</div>';continue}
     h+=l.map(u=>{const link=safeUrl(u.url)||'https://www.google.com/search?q='+encodeURIComponent((u.name||'')+' 女子サッカー部 推薦入試 募集要項');
-      return `<div class="card"><b>${esc(u.name)}</b>${u.verified?'<span class="tag">確認済</span>':'<span class="tag w">要調査</span>'}
+      const on=OPEN.has('u:'+u.id),dup=!on&&u.faculty&&l.some(x=>x!==u&&x.name==u.name); // 同じ大学名が並ぶときだけ学部も出す
+      const top=`<button class="fold uh" data-act="tg" data-v="u:${esc(u.id)}" aria-expanded="${on}"><span><b>${esc(u.name)}</b>${on?(u.verified?'<span class="tag">確認済</span>':'<span class="tag w">要調査</span>'):''}${dup?`<span class="m" style="display:block">${esc(u.faculty)}</span>`:''}</span><span class="ar">${on?'▼':'▶'}</span></button>`;
+      if(!on)return `<div class="card sh">${top}</div>`;
+      return `<div class="card">${top}
       ${u.faculty?`<div class="fac">${esc(u.faculty)}</div>`:'<div class="fac nf">学部不明</div>'}
       ${u.area?`<div class="area">所在地：${esc(u.area)}</div>`:''}
       ${u.members?`<div class="m">部員数：${esc(u.members)}</div>`:''}
@@ -340,7 +348,7 @@ document.addEventListener('click',e=>{
     load(k);
   }
   if(a=='reload')load(localStorage.getItem(LS.key));
-  if(a=='tgEx'){exOpen=!exOpen;render()}
+  if(a=='tg'){const v=b.dataset.v;OPEN.has(v)?OPEN.delete(v):OPEN.add(v);render();const n=[...document.querySelectorAll('[data-act=tg]')].find(x=>x.dataset.v==v);if(n)n.focus({preventScroll:true})}
   if(a=='pv'){pv=b.dataset.v;render()}
   if(a=='logout'){localStorage.removeItem(LS.key);localStorage.removeItem(LS.cache);RAW=null;KIDS={};at='';msg='';render()}
 });
